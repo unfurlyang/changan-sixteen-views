@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b13"><meta name="description" content="从长街走入夜色，越过钟楼的屋檐，俯瞰西安。一次由滚动驱动的高精度世界模型夜行。">
+<title>夜行西安 · 越过屋檐，看见长安</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../stable-controls.css" data-stable-controls>
+</head>
+<body>
+<a class="skip" href="#controls">跳到镜头控制</a>
+<canvas id="gl" aria-label="西安世界模型夜景实时三维场景"></canvas>
+<div class="shade" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+
+<header>
+ <a class="brand" href="#" aria-label="回到夜行起点"><span class="seal">夜</span><span>夜行西安<small>XI’AN AFTER DARK</small></span></a>
+ <nav aria-label="视角导航"><button data-go="0" class="nav-active">长街夜行</button><button data-go="1">俯瞰长安 <span>↗</span></button></nav>
+ <div class="view-tools"><button id="refine" aria-pressed="true" title="切换建筑精修与原始世界模型">精修模型</button><button id="clean" aria-pressed="false" title="隐藏文字，查看完整夜景（H）">纯净画面</button><button id="explore" aria-pressed="false">自由环看</button></div>
+</header>
+<main id="journey" aria-label="滚动夜行路线">
+ <section class="chapter active" data-chapter="0"><p class="eyebrow"><i></i> 序 · 入夜</p><h1>夜行西安</h1><p class="poetic">越过屋檐，<br>看见一座城的灯火。</p><p class="description">循着灯火前行。<br>从街区之间，缓缓升向长安夜空。</p><button class="text-link" data-go="0.23">开始这场夜行 <span>↓</span></button></section>
+ <section class="chapter" data-chapter="1" aria-hidden="true"><p class="eyebrow"><i></i> 壹 · 长街</p><h2>灯火向你而来</h2><p class="poetic">街灯、车流与楼影，<br>在夜色里错身而过。</p><p class="description">靠近长街的灯火。楼影错落，窗格与街巷渐渐清晰。</p></section>
+ <section class="chapter" data-chapter="2" aria-hidden="true"><p class="eyebrow"><i></i> 贰 · 飞檐</p><h2>越过一重屋檐</h2><p class="poetic">目光沿着金色的檐角，<br>从人间升向夜空。</p><p class="description">转过街角，抬升视线。屋顶、街区和纵横的灯带逐渐相见。</p></section>
+ <section class="chapter" data-chapter="3" aria-hidden="true"><p class="eyebrow"><i></i> 叁 · 城阙</p><h2>一座城，慢慢展开</h2><p class="poetic">楼影相望，长街纵横。<br>灯火写下夜的轮廓。</p><p class="description">镜头继续攀升。用另一种距离，看见熟悉的西安。</p></section>
+ <section class="chapter" data-chapter="4" aria-hidden="true"><p class="eyebrow"><i></i> 肆 · 俯瞰</p><h2>长安，尽收眼底</h2><p class="poetic">把夜色铺成一张地图。<br>每一束光，都是回家的方向。</p><p class="description">停在高空，读一读这座城。<br>点击街区，或开启自由环看，细读这片夜色。</p><button class="text-link" data-go="0">重走长街 <span>↺</span></button></section>
+</main>
+<aside id="rail" aria-label="夜行章节"><span class="rail-label">夜行路线</span><button data-go="0" aria-label="序章 入夜" aria-current="step"><i></i><span>入夜</span></button><button data-go="0.23" aria-label="第一章 长街"><i></i><span>长街</span></button><button data-go="0.46" aria-label="第二章 飞檐"><i></i><span>飞檐</span></button><button data-go="0.72" aria-label="第三章 城阙"><i></i><span>城阙</span></button><button data-go="1" aria-label="第四章 俯瞰"><i></i><span>俯瞰</span></button></aside>
+<div id="landmarks" aria-label="俯视地标"><button data-point="bell" data-go="0.23"><i></i>中心街口<span>回到长街 ↘</span></button><button data-point="drum" data-go="0.46"><i></i>西侧街区<span>转向楼影 ↘</span></button><button data-point="gate" data-go="0.72"><i></i>北向长街<span>俯看夜城 ↘</span></button></div>
+<aside class="map" aria-label="夜行示意图"><svg viewBox="0 0 150 112" role="img" aria-label="镜头路线示意"><path class="map-wall" d="M15 85V16H135V85Z"/><path d="M15 62H135M77 16V85M15 38H135M44 16V85M105 16V85"/><circle cx="77" cy="62" r="9"/><rect x="70" y="55" width="14" height="14"/><rect x="54" y="43" width="7" height="7"/><path d="M72 16V10H82V16"/><circle id="map-eye" cx="83" cy="86" r="3.5"/><text x="15" y="103">夜行 · 镜头路线</text><text x="137" y="10">N</text></svg></aside>
+<footer id="controls"><div class="scroll-cue"><span>↓</span><span id="hint">向下滚动，走入夜色</span></div><div class="playback"><button id="play" aria-label="自动游览" aria-pressed="false"><span id="play-icon">▷</span><span id="play-label">自动夜行</span></button><button id="detail" aria-label="靠近建筑，查看精修细节">近景细看</button><button id="quality" aria-label="切换渲染分辨率，模型始终保持全点数">原精度</button></div><div class="counter"><span id="stage-number">00</span><i>/</i>04</div><div class="progress"><div id="progress-fill"></div></div></footer>
+<div id="loading" role="status"><span class="seal">夜</span><p>灯火正在亮起</p><small id="load-label">正在解码原始世界模型</small><div class="load-track"><i id="load-fill"></i></div></div>
+<div id="fallback" hidden><h2>夜色仍在，换一种方式抵达。</h2><p>当前浏览器未能开启高斯模型画面。可在支持 WebGL2 的 Chrome 或 Edge 中重新打开。</p><div class="fallback-city" aria-hidden="true">⌂　⌂　⌂　⌂　⌂</div></div>
+<noscript><div class="nojs">请启用 JavaScript，开始夜行西安。</div></noscript>
+<script src="runtime/world-runtime.js"></script><script src="model.js"></script><script src="district-data.js"></script><script src="refinement.js"></script><script src="fine-detail.js"></script><script src="world-scene.js"></script>
+</body></html>

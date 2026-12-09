@@ -1,0 +1,34 @@
+[
+  {
+    "family": "Noto Sans SC",
+    "weight": 400,
+    "file": "noto-sans-sc-400.woff2",
+    "bytes": 1049184,
+    "glyphs": 7837,
+    "source": "https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYw.ttf"
+  },
+  {
+    "family": "Noto Sans SC",
+    "weight": 600,
+    "file": "noto-sans-sc-600.woff2",
+    "bytes": 1067300,
+    "glyphs": 7837,
+    "source": "https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaGwHCnYw.ttf"
+  },
+  {
+    "family": "Noto Serif SC",
+    "weight": 400,
+    "file": "noto-serif-sc-400.woff2",
+    "bytes": 1383204,
+    "glyphs": 7837,
+    "source": "https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf"
+  },
+  {
+    "family": "Noto Serif SC",
+    "weight": 600,
+    "file": "noto-serif-sc-600.woff2",
+    "bytes": 1401592,
+    "glyphs": 7837,
+    "source": "https://fonts.gstatic.com/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7RcrCWv.ttf"
+  }
+]

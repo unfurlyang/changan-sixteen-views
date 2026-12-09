@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>传国玉玺 · 点云展陈</title>
+  <link rel="stylesheet" href="showcase.css" />
+<link rel="stylesheet" href="../../../stable-controls.css" data-stable-controls>
+</head>
+<body>
+  <main id="showcase" aria-label="传国玉玺点云展陈">
+    <canvas id="stage" aria-label="传国玉玺三维点云"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="loading" id="loading" role="status">正在载入器物点云 <span id="loadDetail">0%</span></div>
+    <section class="copy" aria-label="器物介绍">
+      <p class="eyebrow reveal eyebrow-text"></p>
+      <h1 class="title reveal title-text"></h1>
+      <p class="alias reveal alias-text"></p>
+      <p class="intro reveal intro-text"></p>
+      <p class="body reveal body-text"><span id="bodyContent"></span><i class="caret" aria-hidden="true"></i></p>
+      <div class="meta reveal">
+        <div class="meta-block"><span class="meta-label">主要颜色</span><small>main color</small><div class="swatches" id="swatches"></div></div>
+        <div class="meta-block craft-block"><span class="meta-label">工艺线索</span><small>craft clue</small><div class="tags" id="craftTags"></div></div>
+      </div>
+      <div class="motto reveal" id="motto"></div>
+      <div class="features reveal" id="features"></div>
+    </section>
+    <footer class="controls">
+      <span class="index">01 / 01</span>
+      <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+      <button id="restart" type="button" aria-label="重启传国玉玺点云展陈">重启</button>
+    </footer>
+    <div class="error" id="error" role="alert" hidden></div>
+  </main>
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+  </script>
+  <script type="module" src="showcase.js"></script>
+</body>
+</html>

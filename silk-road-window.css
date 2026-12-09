@@ -1,0 +1,28 @@
+/* Match the existing chapter's dark ink, warm gold, and calligraphy. */
+#panel-commerce .silk-entry{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch;margin:28px 0 36px;border:1px solid rgba(201,169,110,.5);border-radius:8px;overflow:hidden;background:#151a20;color:#f5ead1;isolation:isolate}
+#panel-commerce .silk-entry-image{display:block;width:100%;height:100%;min-height:280px;object-fit:cover;object-position:center;border:0;border-radius:0;filter:none;opacity:1}
+#panel-commerce .silk-entry-content{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 32px;min-width:0}
+#panel-commerce .silk-entry h3{margin:0 0 12px;font:30px/1.3 var(--font-call,"KaiTi",serif);letter-spacing:.12em;color:#efd6a0}
+#panel-commerce .silk-entry-intro{margin:0 0 14px;font-size:17px;line-height:1.7;color:#ecdcb9}
+#panel-commerce .silk-entry-description{margin:0 0 22px;font:15px/1.9 "Microsoft YaHei",sans-serif;color:#c9c1b1;max-width:34em}
+#panel-commerce .silk-entry-launch,.silk-dialog button,.silk-dialog-loading a{padding:10px 18px;border:1px solid #c9a96e;border-radius:5px;background:#342a1c;color:#f5dfaf;font:16px/1.5 var(--font-call,"KaiTi",serif);cursor:pointer;text-decoration:none;white-space:nowrap}
+#panel-commerce .silk-entry-launch:hover,.silk-dialog button:hover,.silk-dialog-loading a:hover{background:#483822}
+#panel-commerce .silk-entry-launch:focus-visible,.silk-dialog button:focus-visible,.silk-dialog a:focus-visible{outline:2px solid #ffe2a3;outline-offset:4px}
+.silk-dialog{box-sizing:border-box;width:min(1560px,96vw);height:94vh;height:94dvh;max-width:98vw;max-height:96vh;max-height:96dvh;padding:0;border:1px solid #b39457;border-radius:8px;background:#151a20;color:#f5dfaf;overflow:hidden;overscroll-behavior:contain}
+.silk-dialog::backdrop{background:rgba(5,9,14,.86)}
+.silk-dialog[open]{display:flex;flex-direction:column}
+.silk-dialog-head{display:flex;flex:none;justify-content:space-between;align-items:center;gap:16px;padding:12px 20px;background:#171b21;border-bottom:1px solid rgba(201,169,110,.4)}
+.silk-dialog-head h2{margin:0;font:22px/1.4 var(--font-call,"KaiTi",serif);letter-spacing:.12em}
+.silk-dialog-actions{display:flex;gap:10px}
+.silk-dialog-host{position:relative;flex:1;min-height:0}
+.silk-dialog-frame{display:block;width:100%;height:100%;border:0;background:#172f30}
+.silk-dialog-loading{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:16px;background:#151a20;color:#ecdcb9;text-align:center;padding:20px}
+.silk-dialog-loading p{flex-basis:100%;margin:0 0 10px;font:18px/1.7 var(--font-call,"KaiTi",serif)}
+.silk-dialog-loading [hidden]{display:none}
+.silk-dialog.is-expanded{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
+@media(max-width:760px){#panel-commerce .silk-entry{grid-template-columns:1fr;margin:20px 0 28px}#panel-commerce .silk-entry-image{height:210px;min-height:0}#panel-commerce .silk-entry-content{padding:22px}#panel-commerce .silk-entry h3{font-size:26px}.silk-dialog{width:98vw;height:96vh;height:96dvh;max-width:98vw;max-height:98dvh}.silk-dialog-head{padding:10px 12px;gap:8px}.silk-dialog-head h2{font-size:18px}.silk-dialog-actions{gap:6px}.silk-dialog-actions button{padding:8px 10px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#panel-commerce .silk-entry-launch,.silk-dialog button{transition:background .2s ease}}
+
+.silk-entry .silk-entry-cover{display:block;width:100%;min-width:0;border:0;padding:0;background:transparent;cursor:pointer}
+.silk-entry-cover:focus-visible{outline:3px solid #f6d895;outline-offset:-4px}
+.silk-entry-cover .silk-entry-image{width:100%;height:100%;object-fit:cover}

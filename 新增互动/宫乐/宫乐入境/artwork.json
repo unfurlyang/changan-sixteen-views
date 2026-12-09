@@ -1,0 +1,84 @@
+{
+  "version": 2,
+  "id": "palace-concert",
+  "title": "宫乐图",
+  "ratio": 1.432,
+  "original": "assets/original.jpg",
+  "originalCrop": [
+    163,
+    149,
+    2732,
+    1908
+  ],
+  "master": "assets/master.png",
+  "terminal": {
+    "source": "完整CG主图；SHARP提前重建",
+    "renderer": "3D Gaussian splatting",
+    "depth": 0.7,
+    "duration": 8,
+    "gaussianCount": 473818,
+    "model": "assets/palace-concert.memorygs"
+  },
+  "camera": {
+    "home": {
+      "zoom": 1,
+      "elevation": 0.15,
+      "azimuth": 0.27
+    },
+    "front": {
+      "zoom": 1.08,
+      "elevation": 0.04,
+      "azimuth": 0
+    },
+    "azimuthRange": [
+      -1.05,
+      1.05
+    ],
+    "elevationRange": [
+      -0.12,
+      0.62
+    ],
+    "zoomRange": [
+      0.8,
+      2.1
+    ]
+  },
+  "timeline": {
+    "cardReveal": [
+      0.045,
+      0.165
+    ],
+    "cardInsertion": [
+      0.31,
+      0.44
+    ],
+    "durationSeconds": 8,
+    "gaussianBuild": [
+      0.44,
+      1
+    ],
+    "cardTravel": [
+      0.14,
+      0.31
+    ]
+  },
+  "credit": {
+    "name": "唐人宮樂圖　軸。國立故宮博物院，臺北，CC BY 4.0 @ www.npm.gov.tw",
+    "source": "https://digitalarchive.npm.gov.tw/Collection/Detail/5?dep=P",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "materialStatus": "完整CG主图经SHARP重建为三维高斯场景；用户提供的分层素材保留在素材目录，当前记忆舱不使用浅层拼合。",
+  "immersive": {
+    "background": "从CG主图的边缘取色，铺满屏幕",
+    "angleRange": 0.175,
+    "fit": "cover",
+    "elevationRange": 0.0875,
+    "duration": 1400,
+    "renderer": "full-screen three-dimensional Gaussians",
+    "controls": "一键入画自动演示；自行点击铺满全屏；拖动转动、滚轮缩放、Shift拖动平移、看全画、退出恢复；无进度条",
+    "zoomRange": [
+      0.4,
+      3.4
+    ]
+  }
+}

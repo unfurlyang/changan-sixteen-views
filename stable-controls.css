@@ -1,0 +1,19 @@
+/* Unified control feedback: no expanding click overlays or independent control scale. */
+.ub-ripple,.dz-ripple,.cfx-ripple{display:none!important;animation:none!important;}
+:is(button,[role="button"],[role="tab"],[role="option"],input[type="button"],input[type="submit"]){scale:1!important;}
+.cz-sign,.cz-sign:hover,.cz-sign:focus,.cz-sign:active,.cz-sign.is-selected{transform:none!important;scale:1!important;}
+.cfx-host.is-pulse .cfx-ring{animation:none!important;}
+
+/* 技之巧：四张技术卡在桌面并排，农具水利不再单独落到下一行。 */
+#panel-technology .tech__grid{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:20px;padding:40px 0;
+}
+#panel-technology .tech__card{min-width:0;padding:22px;}
+#panel-technology .tech__card .tech__title{padding-right:0;}
+@media(max-width:1099px){
+  #panel-technology .tech__grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media(max-width:600px){
+  #panel-technology .tech__grid{grid-template-columns:minmax(0,1fr)!important;gap:24px;padding:28px 0;}
+}

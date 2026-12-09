@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN" data-scene="loading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#d4cdb8" />
+  <meta name="description" content="在平面大唐舆图上，打开一座立体长安。探索宫阙、坊市与曲江，沿盛唐道路漫游。" />
+  <title>大唐山河 · 疆域与长安舆图</title>
+  <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+  <script type="module" crossorigin src="./assets/index-D2N5b4p7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-1NlX8N1y.css">
+<link rel="stylesheet" href="../../stable-controls.css" data-stable-controls>
+</head>
+<body>
+  <main id="app" aria-label="大唐舆图与长安立体沙盘">
+    <div id="scene" role="img" aria-label="大唐平面舆图上的长安立体城市，可使用鼠标旋转缩放"></div>
+    <div id="map-fallback"><div class="flat-art"><img src="./assets/tang-art.png" alt="唐代极盛疆域历史舆图" /><img class="flat-city" src="./assets/changan-plan.svg" alt="长安平面城坊示意" /></div><div class="fallback-caption">大唐舆图 · 平面导览</div></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <aside class="left-rail">
+      <header class="paper identity">
+        <div class="identity-top"><span>大唐舆图</span><span class="small-seal" aria-hidden="true">唐</span></div>
+        <h1>大唐山河</h1>
+        <p>展万里疆域，览长安风华。</p>
+        <div class="identity-bottom"><span>疆域 · 据公元684年参考图绘制</span><span>长安 · 开元末至天宝初</span><span>长安立体 / 天下平面</span></div>
+      </header>
+      <nav class="paper modes" aria-label="浏览方式">
+        <button id="mode-overview" class="mode active" aria-pressed="true"><span class="mode-index">01</span><span><strong>长安全景</strong><small>览城郭，识里坊</small></span><span class="mode-arrow">↗</span></button>
+      </nav>
+      <section class="paper itinerary">
+        <div class="section-label"><span class="red-line"></span><span>长安行记</span></div>
+        <h2 id="itinerary-title">宫阙之路</h2>
+        <p id="itinerary-summary">明德门 · 朱雀大街 · 大明宫</p>
+        <button id="itinerary-start" class="text-action">循此路漫游 <span aria-hidden="true">→</span></button>
+      </section>
+    </aside>
+    <div class="top-tools" role="group" aria-label="视图控制">
+      <button id="view-world" class="paper tool"><span data-icon="map"></span>地点目录</button>
+      <button id="view-all" class="paper tool"><span data-icon="map"></span>看大唐全图</button>
+      <button id="view-city" class="paper tool"><span data-icon="focus"></span>聚焦长安</button>
+      <button id="reset-view" class="paper icon-tool" aria-label="复位视角"><span data-icon="replay"></span></button>
+      <button id="fullscreen" class="paper icon-tool" aria-label="全屏观看"><span data-icon="fullscreen"></span></button>
+    </div>
+    <aside class="paper place-card" aria-label="地点介绍">
+      <div class="place-card-head"><span id="place-category">长安 · 宫阙</span><span class="place-count" id="place-number">02 / 06</span></div>
+      <h2 id="place-name">大明宫</h2>
+      <p id="place-subtitle" class="place-subtitle">千官望长安，万国拜含元</p>
+      <div class="place-image"><img id="place-preview" alt="大明宫的原创沙盘模型局部" /><span class="image-caption" id="image-caption">大明宫 · 立体沙盘</span></div>
+      <p id="place-short" class="place-short">从丹凤门望向含元殿，层层台基与宫阙展开盛唐的恢宏秩序。</p>
+      <div id="place-details" class="place-details"></div>
+      <button id="place-focus" class="focus-action"><span>靠近看看</span><span data-icon="arrow"></span></button>
+      <div class="place-card-foot"><span id="place-fact">宫阙 / 城市北部</span><button id="open-index" class="text-action">地点目录</button></div>
+    </aside>
+    <section id="index-panel" class="paper index-panel" hidden aria-label="地点目录">
+      <div class="index-head"><h2>循地名，访长安</h2><button id="close-index" aria-label="关闭地点目录"><span data-icon="close"></span></button></div>
+      <p>六处长安地标，五座大唐名城。</p>
+      <div id="place-list"></div>
+    </section>
+    <div id="labels" aria-label="地图地点标注"></div>
+    <div class="zoom-tools paper" role="group" aria-label="缩放控制">
+      <button id="zoom-in" aria-label="放大地图"><span data-icon="plus"></span></button><span></span><button id="zoom-out" aria-label="缩小地图"><span data-icon="minus"></span></button>
+    </div>
+    <section class="paper player" aria-label="路线播放器">
+      <div class="player-top"><span class="section-label"><span class="red-line"></span>沿线漫游</span><div class="tour-switch" role="group" aria-label="游览路线"><button data-tour="palace" class="selected" aria-pressed="true">宫阙之路</button><button data-tour="citylife" aria-pressed="false">坊市与曲江</button></div><label class="follow-option"><input type="checkbox" id="follow-camera" checked />镜头跟随</label></div>
+      <div class="player-main"><button id="play" class="play-action" aria-label="播放路线"><span data-icon="play"></span><span id="play-text">播放</span></button><div class="progress-wrap"><div class="progress-meta"><span id="route-stop">明德门</span><span id="progress-text">00:00 / 01:30</span></div><input id="progress" type="range" min="0" max="1000" value="0" aria-label="游览进度" /><div class="route-caption" id="route-caption">明德门 → 朱雀大街 → 大明宫</div></div><button id="replay" class="replay-action" aria-label="重播路线"><span data-icon="replay"></span></button></div>
+    </section>
+    <section class="paper map-layers"><div class="section-label" id="map-scale">大唐 · 古风底图</div><p>点击地名查看介绍 · 点击长安进入立体城坊</p><div hidden><input id="layer-relief" type="checkbox" checked><input id="layer-waters" type="checkbox" checked><input id="layer-routes" type="checkbox" checked></div></section>
+    <footer class="map-footer"><span>公元684年参考图 · 疆域艺术示意 · 长安另取盛唐风貌</span><div><span class="legend-city"></span>长安立体<span class="legend-map"></span>世界平面</div><button id="about-open">关于这张舆图</button></footer>
+    <div class="compass" aria-label="地图北向"><span>北</span><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 6 L31 29 L25 25 L19 29 Z" fill="currentColor"/><path d="M25 25 L31 29 L25 44 L19 29 Z" fill="none" stroke="currentColor" stroke-width=".8"/></svg></div>
+    <div class="interaction-hint">左键拖动舆图<span>·</span>滚轮缩放<span>·</span>双击放大<span>·</span>右键旋转<span>·</span>WASD 平移</div>
+    <div id="status" class="paper status" role="status"><span class="loading-mark"></span><div><strong id="status-title">正在展开长安</strong><p id="status-text">铺开舆图，落成宫阙与坊市。</p><button id="retry" hidden>重新加载</button></div></div>
+    <section class="paper static-directory" aria-label="平面导览地点介绍">
+      <div class="section-label"><span class="red-line"></span>平面导览</div><h2>长安与大唐名城</h2><p class="static-intro">盛唐风貌的艺术化表达。以下介绍在立体场景不可用时仍可阅读。</p>
+      <details><summary>明德门 <span>长安南门</span></summary><p>长安外郭城的正南门，与朱雀大街构成鲜明的城市中轴。沙盘通过五门道、城楼和宽街表现入城秩序。</p></details>
+      <details><summary>大明宫 <span>丹凤门与含元殿</span></summary><p>位于长安东北龙首原。宫门、台基、殿堂与柱廊呈现盛唐宫城的层次，建筑细部为自主艺术化重构。</p></details>
+      <details><summary>西市 <span>商旅与坊巷</span></summary><p>长安集中商业与手工业的市区。规整道路、店铺与小院组成都市生活空间，表现货物与商旅汇聚的繁华。</p></details>
+      <details><summary>兴庆宫 <span>龙池与宫苑</span></summary><p>由玄宗旧邸发展而来，开元年间扩建为听政之所，与大明宫同时存在。楼阁、池水与庭院形成另一种宫苑气象。</p></details>
+      <details><summary>慈恩寺与雁塔 <span>译经与登临</span></summary><p>大雁塔始建于652年，初为五层，后有历次修整。沙盘采用七层方形砖塔的艺术表达，不宣称为开元原状的精密复原。</p></details>
+      <details><summary>曲江池 <span>城南水岸</span></summary><p>长安东南的池水与园林游赏空间。沙盘以不规则池岸、亭台、栈道与疏林表现曲江的水景。</p></details>
+      <details><summary>洛阳 <span>东都与河洛</span></summary><p>唐代东都，宫城、里坊与水系共同构成都城景观，与长安保持政治、交通和文化联系。</p></details>
+      <details><summary>扬州 <span>江淮水路商都</span></summary><p>运河与长江相接的重要城市。水陆交通将扬州连接到更广阔的商业网络。</p></details>
+      <details><summary>成都 <span>锦官城</span></summary><p>山川环抱的蜀地城市，织锦传统与区域商贸赋予成都鲜明的文化特色。</p></details>
+      <details><summary>敦煌 <span>河西与丝路</span></summary><p>丝绸之路的重要节点，商旅、宗教与知识在这里交汇，石窟艺术留下了交流的痕迹。</p></details>
+      <details><summary>广州 <span>岭南海港</span></summary><p>唐代海上贸易的重要港口。来自远方的商人和货物由此进入岭南，中国商品也从这里向海而行。</p></details>
+      <p class="static-intro">两条游览路线：明德门 → 朱雀大街 → 大明宫；西市 → 兴庆宫 → 慈恩寺 → 曲江池。</p>
+    </section>
+    <dialog id="about-dialog" class="paper about-dialog"><button id="about-close" class="dialog-close" aria-label="关闭舆图说明"><span data-icon="close"></span></button><div class="section-label">关于这张舆图</div><h2>以一座城，看见大唐。</h2><p>本项目使用你确认的古风图片作为实际互动底图，依据标注公元684年的参考图表现广阔范围。图片为艺术示意，并非精密地理投影；地名热点按图面校准。长安城坊另取开元末至天宝初风貌，进入长安后显示立体导览与两条游览路线。底图山川已绘制在图片内，不提供伪图层开关。</p><p>城墙、坊院、殿堂、塔与园林均为独立制作。六处地标展现不同的城市空间，两条路线为网页编排的长安游览路线，地图虚线另表示交通联系。</p><div class="about-sources"><a href="https://courses.gdut.edu.cn/mod/page/view.php?id=2066" target="_blank" rel="noopener noreferrer">长安城市布局参考 ↗</a><a href="https://www.dpm.org.cn/journal/370886.html" target="_blank" rel="noopener noreferrer">大明宫考古研究 ↗</a><a href="https://www.chnmuseum.cn/zp/zpml/gjwxbt/202008/t20200824_247155.shtml" target="_blank" rel="noopener noreferrer">兴庆宫资料 ↗</a><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">世界陆地素材来源 ↗</a><a id="place-source" href="https://www.dpm.org.cn/journal/370886.html" target="_blank" rel="noopener noreferrer">当前地点参考 ↗</a></div><label class="motion-option"><input type="checkbox" id="reduce-motion" />减少动态效果</label><p class="about-note">选择后，镜头立即到达目标；路线保留手动进度浏览。</p></dialog>
+    <noscript><style>#status{display:none}#map-fallback{display:block;opacity:1}.static-directory{display:block}#scene,#labels,.player,.zoom-tools,.top-tools,.modes,.itinerary,.focus-action,#open-index,#about-open,.interaction-hint{display:none}</style></noscript>
+  <aside class="round-badge">第二十八轮 · 独立舆图</aside></main>
+  <script src="./embed-adapter.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.zy-window{position:relative;z-index:2;margin:26px 0 8px;border:1px solid rgba(212,175,106,.5);border-radius:14px;background:#151311;overflow:hidden;contain:layout paint}
+.zy-window.is-full{position:fixed;inset:0;z-index:2147482900;border:0;border-radius:0;margin:0;display:flex;flex-direction:column}
+html.zy-lock{overflow:hidden}
+.zy-win__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 16px;box-sizing:border-box;background:#18110a;border-bottom:1px solid #d4af6a42;color:#e4cf9e;flex:none}
+.zy-win__tt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.zy-win__rank{font-size:11px;letter-spacing:.2em;color:#b7a078}
+.zy-win__tt h3{margin:0;font-family:"Ma Shan Zheng","STKaiti",serif;font-weight:400;font-size:18px;color:#e4cf9e}
+.zy-win__actions{display:flex;gap:8px;flex:none}
+.zy-win__actions button{padding:6px 12px;border:1px solid #d4af6a88;border-radius:7px;color:#e4cf9e;background:#20160c;cursor:pointer;font:inherit;font-size:12px}
+.zy-frame{display:block;width:100%;height:clamp(620px,76vh,820px);border:0;background:#151311}
+.zy-window.is-full .zy-frame{flex:1;min-height:0;height:0}
+.zy-win__return{display:none}
+.zy-window.is-full .zy-win__return{display:block}
+@media(max-width:600px){.zy-win__head{padding:8px 10px}.zy-win__tt{gap:4px}.zy-win__rank{width:100%;font-size:10px}.zy-win__tt h3{font-size:16px}.zy-frame{height:72vh;min-height:440px}.zy-window.is-full .zy-frame{min-height:0}.zy-win__actions button{padding:6px 8px}}

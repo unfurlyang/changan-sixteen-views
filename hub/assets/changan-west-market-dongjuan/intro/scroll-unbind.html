@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>点击解绑 · 画卷缓缓展开</title>
+<style>
+  :root{
+    --ink:#31271d;
+    --gold:#d3aa62;
+    --gold-soft:#ffe5a3;
+    --paper:#d9cfba;
+    --stage-radius:6px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100svh;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 46%, #e8dfcb 0%, #c9bfaa 58%, #8d816d 100%);
+    color:var(--ink);
+    font-family:"STKaiti","KaiTi","Noto Serif SC","Songti SC",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-12vmax;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse at center, transparent 27%, rgba(48,35,21,.12) 58%, rgba(30,22,14,.42) 100%),
+      repeating-linear-gradient(12deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px);
+    mix-blend-mode:multiply;
+  }
+  .stage{
+    position:relative;
+    width:min(1280px, 92vw, calc(86svh * 16 / 9));
+    aspect-ratio:16/9;
+    overflow:hidden;
+    border-radius:var(--stage-radius);
+    background:#d4cab7;
+    box-shadow:
+      0 36px 90px rgba(34,23,12,.34),
+      0 8px 24px rgba(39,28,16,.18),
+      inset 0 0 0 1px rgba(255,247,226,.38);
+    isolation:isolate;
+    user-select:none;
+  }
+  .stage::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:8;
+    pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(28,19,10,.16), transparent 18%, transparent 78%, rgba(30,19,8,.22)),
+      radial-gradient(ellipse at 52% 48%, transparent 48%, rgba(47,31,15,.12) 76%, rgba(31,20,9,.35) 100%);
+    mix-blend-mode:multiply;
+  }
+  .stage::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:9;
+    pointer-events:none;
+    opacity:.14;
+    background-image:
+      repeating-radial-gradient(circle at 15% 30%, rgba(34,22,10,.22) 0 .45px, transparent .55px 2.3px);
+    background-size:9px 11px;
+    mix-blend-mode:multiply;
+  }
+  video,
+  .poster{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+  }
+  video{
+    z-index:1;
+    opacity:0;
+    transform:scale(1.002);
+    transition:opacity .72s ease;
+    background:#d4cab7;
+  }
+  .poster{
+    z-index:2;
+    overflow:hidden;
+    opacity:1;
+    transition:opacity .78s cubic-bezier(.4,0,.2,1) .08s, transform 1.1s cubic-bezier(.2,.7,.2,1);
+  }
+  .poster img{
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+    transform:scale(1.002);
+    filter:saturate(.96) contrast(1.015);
+  }
+  .poster::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 78.8% 62.2%, rgba(255,223,150,.18), transparent 18%),
+      linear-gradient(110deg, transparent 35%, rgba(255,246,216,.17) 48%, transparent 61%);
+    opacity:0;
+    transition:opacity .35s ease;
+  }
+  .hint{
+    position:absolute;
+    z-index:20;
+    left:50%;
+    bottom:4.2%;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:8px 15px 8px 12px;
+    border-radius:999px;
+    color:#fff8e7;
+    background:rgba(50,35,20,.40);
+    box-shadow:0 8px 24px rgba(34,20,8,.18), inset 0 0 0 1px rgba(255,244,208,.18);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    letter-spacing:.15em;
+    font-size:clamp(11px,1.05vw,15px);
+    white-space:nowrap;
+    transform:translate(-50%,0);
+    transition:opacity .6s ease, transform .6s ease, background .3s ease;
+  }
+  .hint::before{
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--gold-soft);
+    box-shadow:0 0 0 0 rgba(255,226,151,.6), 0 0 15px rgba(255,220,135,.75);
+    animation:dotPulse 1.9s ease-out infinite;
+  }
+  .stage.opening .hint{
+    background:rgba(54,37,20,.28);
+    transform:translate(-50%,-7px);
+  }
+  .ribbon-hit{
+    position:absolute;
+    z-index:18;
+    left:74%;
+    top:37.4%;
+    width:12.2%;
+    height:25.2%;
+    padding:0;
+    border:0;
+    border-radius:44%;
+    background:transparent;
+    cursor:pointer;
+    outline:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .32s ease .2s, transform .46s cubic-bezier(.2,.75,.24,1);
+  }
+  .ribbon-hit::before,
+  .ribbon-hit::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:72%;
+    aspect-ratio:1;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .ribbon-hit::before{
+    border:1px solid rgba(255,235,174,.82);
+    box-shadow:
+      0 0 26px rgba(255,223,142,.34),
+      inset 0 0 24px rgba(255,222,139,.12);
+    animation:focusPulse 2.15s ease-in-out infinite;
+  }
+  .ribbon-hit::after{
+    border:1px solid rgba(255,241,198,.66);
+    animation:beacon 2.25s ease-out infinite;
+  }
+  .ribbon-hit:is(:hover,:focus-visible){
+    transform:scale(1);
+  }
+  .ribbon-hit:is(:hover,:focus-visible)::before{
+    border-color:rgba(255,244,208,.98);
+    box-shadow:
+      0 0 34px rgba(255,218,125,.56),
+      inset 0 0 26px rgba(255,234,174,.18);
+  }
+  .ribbon-hit:focus-visible::before{
+    outline:2px solid rgba(255,248,222,.95);
+    outline-offset:5px;
+  }
+  .stage.opening .poster{
+    opacity:0;
+    transform:scale(1.014);
+  }
+  .stage.opening .poster::after{opacity:1;transition-delay:.05s}
+  .stage.opening video{opacity:1}
+  .stage.opening .ribbon-hit{
+    opacity:0;
+    transform:scale(1.48) rotate(4deg);
+    pointer-events:none;
+  }
+  .stage.opening .ribbon-hit::before{animation:unbindFlash .52s ease-out forwards}
+  .stage.opening .ribbon-hit::after{animation:unbindRing .68s ease-out forwards}
+  .sweep{
+    position:absolute;
+    z-index:12;
+    top:-25%;
+    left:-32%;
+    width:30%;
+    height:150%;
+    pointer-events:none;
+    opacity:0;
+    transform:rotate(11deg) translateX(-120%);
+    background:linear-gradient(90deg, transparent, rgba(255,247,214,.46), transparent);
+    filter:blur(10px);
+    mix-blend-mode:screen;
+  }
+  .stage.opening .sweep{
+    animation:sweep 1.75s cubic-bezier(.3,.6,.3,1) .08s forwards;
+  }
+  .dust{
+    position:absolute;
+    inset:0;
+    z-index:13;
+    pointer-events:none;
+    overflow:hidden;
+    opacity:0;
+    transition:opacity .45s ease;
+  }
+  .stage.opening .dust{opacity:1}
+  .dust i{
+    position:absolute;
+    left:var(--x);
+    top:var(--y);
+    width:var(--s);
+    height:calc(var(--s) * .38);
+    border-radius:999px;
+    background:rgba(255,235,178,.86);
+    box-shadow:0 0 9px rgba(255,215,124,.75);
+    opacity:0;
+    transform:translate3d(0,0,0) rotate(var(--r));
+    animation:drift var(--d) ease-out var(--delay) infinite;
+  }
+  .dust i:nth-child(3n){background:rgba(224,196,133,.74)}
+  .progress{
+    position:absolute;
+    z-index:19;
+    left:4.5%;
+    right:4.5%;
+    bottom:2.8%;
+    height:2px;
+    overflow:hidden;
+    border-radius:99px;
+    background:rgba(255,247,223,.15);
+    opacity:0;
+    transition:opacity .35s ease;
+  }
+  .progress::after{
+    content:"";
+    display:block;
+    width:100%;
+    height:100%;
+    border-radius:inherit;
+    background:linear-gradient(90deg, rgba(178,124,55,.22), rgba(255,223,144,.96), rgba(178,124,55,.22));
+    box-shadow:0 0 12px rgba(255,211,119,.65);
+    transform:scaleX(var(--p,0));
+    transform-origin:left center;
+  }
+  .stage.opening .progress{opacity:.66}
+  .stage.finished .progress{opacity:0}
+  .replay{
+    position:absolute;
+    z-index:25;
+    left:50%;
+    bottom:4.6%;
+    transform:translate(-50%,15px);
+    opacity:0;
+    pointer-events:none;
+    border:1px solid rgba(255,239,194,.34);
+    border-radius:999px;
+    padding:10px 20px;
+    color:#fff8e8;
+    background:rgba(54,37,20,.48);
+    box-shadow:0 12px 28px rgba(34,20,8,.22), inset 0 0 18px rgba(255,227,157,.06);
+    backdrop-filter:blur(9px);
+    -webkit-backdrop-filter:blur(9px);
+    font:inherit;
+    font-size:clamp(12px,1.1vw,15px);
+    letter-spacing:.16em;
+    cursor:pointer;
+    transition:opacity .55s ease, transform .55s ease, background .25s ease;
+  }
+  .replay:hover,
+  .replay:focus-visible{background:rgba(80,54,25,.68)}
+  .replay:focus-visible{outline:2px solid rgba(255,244,211,.85);outline-offset:4px}
+  .stage.finished .replay{
+    opacity:1;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+  }
+  @keyframes dotPulse{
+    0%{box-shadow:0 0 0 0 rgba(255,226,151,.54),0 0 12px rgba(255,220,135,.65)}
+    70%{box-shadow:0 0 0 8px rgba(255,226,151,0),0 0 18px rgba(255,220,135,.8)}
+    100%{box-shadow:0 0 0 0 rgba(255,226,151,0),0 0 12px rgba(255,220,135,.65)}
+  }
+  @keyframes focusPulse{
+    0%,100%{transform:translate(-50%,-50%) scale(.86);opacity:.54}
+    50%{transform:translate(-50%,-50%) scale(1.02);opacity:.96}
+  }
+  @keyframes beacon{
+    0%{transform:translate(-50%,-50%) scale(.72);opacity:.62}
+    75%,100%{transform:translate(-50%,-50%) scale(1.65);opacity:0}
+  }
+  @keyframes unbindFlash{
+    0%{transform:translate(-50%,-50%) scale(1);opacity:1;background:rgba(255,235,166,.02)}
+    45%{transform:translate(-50%,-50%) scale(1.55);opacity:1;background:rgba(255,235,166,.19)}
+    100%{transform:translate(-50%,-50%) scale(2.15);opacity:0;background:rgba(255,235,166,0)}
+  }
+  @keyframes unbindRing{
+    0%{transform:translate(-50%,-50%) scale(.7);opacity:.95}
+    100%{transform:translate(-50%,-50%) scale(2.35);opacity:0}
+  }
+  @keyframes sweep{
+    0%{opacity:0;transform:rotate(11deg) translateX(-120%)}
+    18%{opacity:.74}
+    100%{opacity:0;transform:rotate(11deg) translateX(620%)}
+  }
+  @keyframes drift{
+    0%{opacity:0;transform:translate3d(0,8px,0) rotate(var(--r)) scale(.7)}
+    18%{opacity:.72}
+    70%{opacity:.30}
+    100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(calc(var(--r) + 140deg)) scale(1.05)}
+  }
+  @media (max-width:700px){
+    .stage{width:96vw;border-radius:4px}
+    .hint{bottom:5%;padding:7px 12px 7px 10px}
+    .progress{left:5.5%;right:5.5%;bottom:3.2%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important}
+    .hint::before,.ribbon-hit::before,.ribbon-hit::after,.dust i{animation:none!important}
+    .ribbon-hit::before{opacity:.8;transform:translate(-50%,-50%) scale(.85)}
+    .ribbon-hit::after{opacity:.25;transform:translate(-50%,-50%) scale(1.2)}
+    .poster,video,.hint,.replay,.sweep{transition-duration:.18s!important}
+    .stage.opening .sweep{display:none}
+  }
+</style>
+<link rel="stylesheet" href="../../../../stable-controls.css" data-stable-controls>
+</head>
+<body>
+<main class="stage" id="stage">
+  <video id="scrollVideo" src="./scroll-60fps.mp4?v=60" preload="auto" playsinline></video>
+  <div class="poster" id="poster" aria-hidden="true">
+    <img src="./scroll-poster.jpg" alt="">
+  </div>
+  <div class="dust" id="dust" aria-hidden="true"></div>
+  <div class="sweep" aria-hidden="true"></div>
+  <button class="ribbon-hit" id="unbindButton" type="button" aria-label="点击解开飘带，缓缓展开画卷"></button>
+  <div class="hint" id="hint">点击飘带，缓缓展开</div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <button class="replay" id="replay" type="button">再看一次</button>
+</main>
+<script>
+  const stage = document.getElementById('stage');
+  const video = document.getElementById('scrollVideo');
+  const unbindButton = document.getElementById('unbindButton');
+  const replay = document.getElementById('replay');
+  const hint = document.getElementById('hint');
+  const progress = document.getElementById('progress');
+  const dust = document.getElementById('dust');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (let i = 0; i < 18; i += 1) {
+    const particle = document.createElement('i');
+    particle.style.setProperty('--x', `${31 + Math.random() * 52}%`);
+    particle.style.setProperty('--y', `${34 + Math.random() * 38}%`);
+    particle.style.setProperty('--s', `${2 + Math.random() * 4}px`);
+    particle.style.setProperty('--r', `${Math.random() * 180}deg`);
+    particle.style.setProperty('--dx', `${-45 + Math.random() * 90}px`);
+    particle.style.setProperty('--dy', `${-34 + Math.random() * 72}px`);
+    particle.style.setProperty('--d', `${2.8 + Math.random() * 2.7}s`);
+    particle.style.setProperty('--delay', `${Math.random() * .7}s`);
+    dust.appendChild(particle);
+  }
+
+  function syncProgress() {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    const p = Math.max(0, Math.min(1, video.currentTime / video.duration));
+    progress.style.setProperty('--p', p.toFixed(4));
+  }
+
+  function startUnfold() {
+    if (stage.classList.contains('opening')) return;
+    stage.classList.remove('finished');
+    stage.classList.add('opening');
+    hint.textContent = '画卷缓缓展开';
+    video.currentTime = 0;
+    video.playbackRate = reducedMotion ? 1 : 0.62;
+    const playAttempt = video.play();
+    if (playAttempt && typeof playAttempt.catch === 'function') {
+      playAttempt.catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+    window.setTimeout(() => {
+      if (!stage.classList.contains('finished')) {
+        hint.style.opacity = '0';
+        hint.style.transform = 'translate(-50%,10px)';
+      }
+    }, reducedMotion ? 1800 : 2800);
+  }
+
+  unbindButton.addEventListener('click', startUnfold);
+  replay.addEventListener('click', () => {
+    video.pause();
+    video.currentTime = 0;
+    stage.classList.remove('finished');
+    window.requestAnimationFrame(() => {
+      stage.classList.remove('opening');
+      window.requestAnimationFrame(startUnfold);
+    });
+  });
+  video.addEventListener('timeupdate', syncProgress);
+  video.addEventListener('progress', syncProgress);
+  video.addEventListener('loadedmetadata', syncProgress);
+  video.addEventListener('ended', () => {
+    stage.classList.add('finished');
+    hint.style.opacity = '0';
+    replay.focus({preventScroll:true});
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'scroll-unbind-finished' }, '*');
+    }
+  });
+  video.pause();
+  video.currentTime = 0;
+
+  /* 2026-10-04 加固：视频若因任何原因播不完（解码失败/自动播放被拒/加载中断），
+     一律在兜底时限内回传 finished —— 否则外层长卷会永远停在「未展开」，看起来就是"长卷打不开"。 */
+  let settled = false;
+  function settle(reason) {
+    if (settled) return;
+    if (stage.classList.contains('finished')) { settled = true; return; }
+    settled = true;
+    stage.classList.add('finished');
+    hint.style.opacity = '0';
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'scroll-unbind-finished', reason: reason }, '*');
+    }
+  }
+  video.addEventListener('error', () => { window.setTimeout(() => settle('video-error'), 400); });
+  video.addEventListener('stalled', () => { window.setTimeout(() => { if (!stage.classList.contains('finished')) settle('video-stalled'); }, 2500); });
+  unbindButton.addEventListener('click', () => {
+    /* 点击后兜底：按 0.62 倍速 + 2s 余量估算，最长不超过 18s */
+    const limit = reducedMotion ? 7000 : 18000;
+    window.setTimeout(() => settle('watchdog-after-click'), limit);
+  });
+  /* 全局兜底：进入片头 26s 后仍未展开，也自动揭卷（保证长卷一定能看到） */
+  window.setTimeout(() => { if (!stage.classList.contains('finished')) settle('watchdog-global'); }, 26000);
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,2 @@
+/* Keep the supplied scenes within the chapter window as well as fullscreen. */
+.story__pin,.s02__pin,.s03__pin,.s04__pin,.s05__pin{min-height:0}

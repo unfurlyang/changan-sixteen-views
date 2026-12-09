@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>千年一瞬 · 长安数字交互画卷 站点图标</title>
+  <!-- 印章意象：深靛底 + 朱砂印面 + 金色城墙/城楼线稿（16px 下仍可辨识） -->
+  <rect width="64" height="64" rx="10" fill="#0D1B2A"/>
+  <rect x="7" y="7" width="50" height="50" rx="8" fill="#8B2E2E" opacity="0.9"/>
+  <g fill="none" stroke="#C6A664" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 48 L14 35 L50 35 L50 48"/>
+    <path d="M19 35 L19 30 M27 35 L27 30 M35 35 L35 30 M43 35 L43 30"/>
+    <path d="M25 35 L25 20 L39 20 L39 35"/>
+    <path d="M18 21 Q32 11 46 21"/>
+  </g>
+</svg>

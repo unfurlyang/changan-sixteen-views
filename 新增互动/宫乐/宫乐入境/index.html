@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><script>
+(() => {
+ const originalFetch = window.fetch.bind(window);
+ window.fetch = async function(input, options) {
+   const url = new URL(input instanceof Request ? input.url : input, location.href);
+   if (url.origin !== location.origin || !/\/(?:models\/(?:shimin|changan-sandbox)\.glb|assets\/palace-concert\.memorygs)$/.test(url.pathname)) return originalFetch(input,options);
+   const buffers = await Promise.all([0,1].map(async i => {
+     const chunk = new URL(url);
+     chunk.pathname += '.'+i;
+     const res = await originalFetch(chunk,{signal:options?.signal || input?.signal});
+     if (!res.ok) throw new Error('Resource '+res.status);
+     return res.arrayBuffer();
+   }));
+   const body = new Blob(buffers);
+   return new Response(body,{headers:{'Content-Type':'application/octet-stream','Content-Length':String(body.size)}});
+ };
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e9e5dc"><title>宫乐入境 · 唐画记忆舱</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="../../../stable-controls.css" data-stable-controls>
+</head><body>
+<header><a class="identity" href="#"><span class="seal">入<br>境</span><span>宫乐入境<small>PALACE CONCERT · MEMORY BOX</small></span></a><label class="edition memory-select">唐人画境 <select id="memory-select" aria-label="选择画作"></select></label><button id="about" class="quiet">关于此画 ↗</button></header>
+<main><div class="intro"><span class="eyebrow">把千年前的一刻，收藏进空间。</span><h1>一张唐画，<em>一舱记忆。</em></h1><p>展卷、入舱，粒子渐聚。<br>一场宫中雅集，在玻璃里浮现。</p></div>
+<section id="stage" class="stage" tabindex="0" aria-label="唐画记忆舱，点击入画，拖动转动，滚轮靠近"><canvas id="scene"></canvas><div id="painting-tools" class="painting-tools" hidden><span class="painting-title">宫乐图 <small>唐人画境</small></span><div><button id="painting-farther" aria-label="缩小画境">−</button><button id="painting-closer" aria-label="放大画境">＋</button><button id="painting-fit">看全画</button><button id="painting-reset">复位</button><button id="leave-painting">↙ 返回记忆舱</button></div><span class="painting-hint">拖动转动 · 滚轮靠近 · Shift + 拖动平移</span></div><div class="stage-top"><span id="stage-label">原作 · 静待入画</span><div><button id="enter-painting" disabled title="入画播放完成后，点击铺满整个屏幕">铺满全屏 ↗</button><button id="compare">原作对照</button><button id="fullscreen" aria-label="全屏">⛶</button></div></div><div class="work-label"><span class="eyebrow">唐人 · 佚名</span><h2>宫乐图</h2><span>十二位仕女，一场千年前的相聚。</span></div><div id="loading" class="loading"><span>境</span><p id="loading-text">正在打开记忆舱</p></div><span class="view-hint">点击「入画」 · 拖动转动 · 滚轮靠近</span></section>
+<section class="console" aria-label="记忆舱控制"><div class="buttons"><button id="play" class="enter" disabled>入画 <span>↗</span></button><button id="replay" disabled>重播</button><button id="front" disabled>正面</button><button id="reset" disabled>复位</button></div><div class="adjust"><label>画境深度 <input id="depth" type="range" min="35" max="110" value="70" aria-label="画境深度"></label></div></section></main>
+<footer><span>《宫乐图》数字再创作</span><span>展卷 · 入舱 · 构筑 · 入境</span><span>GONGYUE RUJING / 2026</span></footer>
+<aside id="information" class="information" hidden><button id="close-about" class="close" aria-label="关闭信息">×</button><span class="eyebrow">ABOUT THE WORK</span><h2>宫乐图</h2><p>原作描绘十二位宫中女性围案宴饮、奏乐的场景，现藏于台北国立故宫博物院。</p><p>本作品以原画为参考进行数字重绘，提前重建三维高斯场景，再将它收藏进玻璃记忆舱。人物保持静态，点击“入画”即可自动观看插卡、粒子构筑与镜头演示。完成后可自行点击“铺满全屏”。</p><p>画境来自单张图像，适合从正面和邻近角度欣赏。“画境深度”可调整空间展开的程度。</p><div class="credits"><b>原画来源</b><p>唐人宮樂圖　軸。國立故宮博物院，臺北，CC BY 4.0 @ www.npm.gov.tw。图像经展示裁切、数字改绘与空间化处理。</p><a href="https://digitalarchive.npm.gov.tw/Collection/Detail/5?dep=P" target="_blank" rel="noreferrer">官方馆藏 ↗</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 ↗</a><p>展示实现参考 Gemos Still 开源代码，保留 MIT 署名；本作品独立制作。</p><a href="https://github.com/duoduoaiduoduo/gemos-still" target="_blank" rel="noreferrer">Gemos Still ↗</a></div></aside>
+<div id="original-dialog" class="original-dialog" hidden role="dialog" aria-label="原作对照"><button id="close-original" class="close" aria-label="关闭原作">×</button><span>唐人宫乐图 · 原作</span><img id="original-image" alt="台北国立故宫博物院藏唐人宫乐图原作"></div><div id="toast" role="status"></div><script type="module" src="app.js"></script></body></html>

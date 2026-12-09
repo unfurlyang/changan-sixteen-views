@@ -1,0 +1,17 @@
+/* Main lantern palette: warm black, aged gold, champagne highlights. */
+#lzRoot .lp-microslats {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .34;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,.12) 0%, rgba(0,0,0,.42) 30%, #000 65%);
+  mask-image: radial-gradient(ellipse at 50% 44%, rgba(0,0,0,.12) 0%, rgba(0,0,0,.42) 30%, #000 65%);
+}
+#lzRoot .lp-microslats canvas { display: block; width: 100%; height: 100%; }
+#siteSoundToggle {position:fixed;left:18px;bottom:18px;z-index:999999;padding:9px 14px;border:1px solid #c9a96e70;border-radius:7px;background:#110e09e8;color:#f3d895;font:13px "STKaiti","Noto Serif SC",serif;cursor:pointer;box-shadow:0 2px 14px #0005;}
+#siteSoundToggle:focus-visible {outline:2px solid #ffdc91;outline-offset:3px;}
+#siteSoundToggle[aria-pressed="false"] {color:#a79a7f;}
+#soundDock,#audioHUD,#bgBar,#bgmDock,#bgmBtn,#bgmVolWrap,#bgmTip,.qav-ctl,.lp-o-snd {display:none!important;}
+@media(max-width:600px){#lzRoot .lp-microslats{opacity:.28;}#siteSoundToggle{left:12px;bottom:12px;}}

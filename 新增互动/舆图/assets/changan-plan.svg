@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="924" viewBox="0 0 624 924" role="img" aria-label="长安建筑平面示意图">
+  <title>长安 · 原创建筑平面示意</title>
+  <desc>供静态浏览的原创长安示意。宫城、坊市与城南水岸经过视觉概括，不代表逐栋考古复原。</desc>
+  <defs>
+    <pattern id="houses" width="27" height="35" patternUnits="userSpaceOnUse">
+      <path fill="#bdb9aa" stroke="#a9a596" stroke-width=".7" d="M3 8H22V20H3Z"/>
+      <path fill="#d3cebe" d="M3 8L12 3L22 8V13H3Z"/>
+      <path fill="none" stroke="#ede7d6" stroke-width="1" d="M2 24H23V32H2Z"/>
+    </pattern>
+    <g id="hall">
+      <path fill="#c2b79e" d="M-36-17H36V25H-36Z"/>
+      <path fill="#a5a393" d="M-32-15L0-28L32-15V14H-32Z"/>
+      <path fill="#bab7a8" d="M-32-15L0-28L32-15L0-5Z"/>
+      <path fill="none" stroke="#ede7d7" stroke-width="2.5" d="M-28 9H28M-24 9V20M-12 9V20M0 9V20M12 9V20M24 9V20"/>
+      <path fill="#d6cbb4" d="M-11 23H11V31H-11Z"/>
+    </g>
+    <g id="tree">
+      <path fill="#929e86" d="M0-8Q11-10 11 0Q10 11 0 10Q-10 10-10 0Q-11-9 0-8Z"/>
+      <path stroke="#b6af96" stroke-width="2" d="M0 5V15"/>
+    </g>
+  </defs>
+  <path fill="#d4cdb8" d="M0 0H624V924H0Z"/>
+  <path fill="#d0c4a9" d="M36 270H588V850H36Z"/>
+  <g fill="#e3dcc8">
+    <path d="M276 264H300V849H276Z"/>
+    <path d="M28 279H597V293H28ZM28 389H597V402H28ZM28 510H597V523H28ZM28 630H597V643H28ZM28 750H597V763H28Z"/>
+    <path d="M139 270H151V849H139ZM210 270H221V849H210ZM354 270H366V849H354ZM426 270H439V849H426Z"/>
+  </g>
+  <g fill="url(#houses)" stroke="#b6ad96" stroke-width="2">
+    <path d="M48 305H132V380H48ZM48 414H132V500H48ZM48 651H132V737H48ZM48 775H132V831H48Z"/>
+    <path d="M163 305H202V380H163ZM163 414H202V500H163ZM163 535H202V620H163ZM163 651H202V737H163ZM163 775H202V831H163Z"/>
+    <path d="M234 305H264V380H234ZM234 414H264V500H234ZM234 535H264V620H234ZM234 651H264V737H234ZM234 775H264V831H234Z"/>
+    <path d="M311 305H344V380H311ZM311 414H344V500H311ZM311 535H344V620H311ZM311 651H344V737H311ZM311 775H344V831H311Z"/>
+    <path d="M375 305H416V380H375ZM375 414H416V500H375ZM375 535H416V620H375Z"/>
+    <path d="M451 305H574V380H451ZM451 535H574V620H451ZM451 651H574V724H451Z"/>
+  </g>
+  <g fill="none" stroke="#b6aa8c" stroke-width="8" stroke-linejoin="miter">
+    <path d="M32 841V270H242M598 270V781M32 846H244M333 846H578"/>
+    <path d="M401 265V64H590V265H534M474 265H352"/>
+    <path d="M50 281V183H251V280"/>
+  </g>
+  <g fill="#c6bca4" stroke="#b1a791" stroke-width="1.5">
+    <path d="M417 93H575V173H417ZM422 194H575V234H422Z"/>
+    <path d="M66 196H236V263H66Z"/>
+    <path d="M47 534H133V614H47Z"/>
+  </g>
+  <use href="#hall" x="501" y="102" transform="translate(-102 -20) scale(1.2)"/>
+  <use href="#hall" x="505" y="209" transform="translate(202 84) scale(.6)"/>
+  <use href="#hall" x="150" y="217"/>
+  <path fill="#d4cbb5" d="M46 562H135V586H46ZM85 537H103V617H85Z"/>
+  <g fill="#acaa9a" stroke="#dad2bd" stroke-width="2">
+    <path d="M45 539H75V555H45ZM108 539H133V555H108ZM45 592H75V610H45ZM108 592H133V610H108Z"/>
+  </g>
+  <path fill="#bbc3b1" stroke="#9faa97" stroke-width="2" d="M452 442Q468 421 496 433Q515 415 544 436Q563 453 548 475Q564 487 543 503Q519 504 507 487Q478 501 461 484Q443 464 452 442Z"/>
+  <use href="#hall" x="548" y="403" transform="translate(247 181) scale(.55)"/>
+  <use href="#hall" x="459" y="406" transform="translate(184 162) scale(.6)"/>
+  <path fill="#b7ad94" stroke="#a99e84" stroke-width="2" d="M366 665H416V819H366Z"/>
+  <use href="#hall" x="391" y="677" transform="translate(156 271) scale(.6)"/>
+  <g fill="#c8bea7" stroke="#a9a38f" stroke-width="1.2">
+    <path d="M373 703H397V731H373ZM375 680H395V705H375ZM377 660H393V682H377ZM379 643H391V661H379ZM380 628H390V645H380ZM381 615H389V630H381ZM382 604H388V617H382Z"/>
+  </g>
+  <path fill="#acbdb0" stroke="#a0ae9e" stroke-width="2" d="M489 811Q511 785 541 797Q561 778 580 800Q607 816 595 851Q609 878 581 894Q557 910 535 888Q499 899 486 874Q467 846 489 811Z"/>
+  <path fill="none" stroke="#d8c8ab" stroke-width="8" d="M574 779V842H550"/>
+  <g fill="#aea993" stroke="#958e7c" stroke-width="1.2">
+    <path d="M244 824H278V841H244ZM286 824H296V841H286ZM305 824H338V841H305Z"/>
+    <path d="M479 251H495V266H479ZM508 251H526V266H508Z"/>
+  </g>
+  <g opacity=".85">
+    <use href="#tree" x="460" y="499"/><use href="#tree" x="557" y="473"/><use href="#tree" x="446" y="433"/>
+    <use href="#tree" x="431" y="713"/><use href="#tree" x="419" y="802"/><use href="#tree" x="473" y="801"/>
+    <use href="#tree" x="478" y="885"/><use href="#tree" x="597" y="896"/><use href="#tree" x="543" y="910"/>
+    <use href="#tree" x="100" y="263"/><use href="#tree" x="207" y="267"/><use href="#tree" x="426" y="178"/>
+  </g>
+</svg>

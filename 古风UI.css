@@ -1,0 +1,171 @@
+/* ============================================================
+   长安数字画卷 · 古风 UI 词汇
+   卷轴主按钮（可缓缓展开） + 木牌次级 + 屏门端庄骨架
+   用法：页面引入本文件；把 .gf-on 加到 <body> 上即按
+        「文字先出 → 卷轴展开 → 次级浮现」的次序演出。
+   ============================================================ */
+
+:root {
+  --gf-gold:     #d4af6a;
+  --gf-gold-hi:  #ffd98a;
+  --gf-gold-dim: #8a6d3b;
+  --gf-ink:      #2a1c10;
+  --gf-paper1:   #f0e0bd;
+  --gf-paper2:   #e3cfa4;
+  --gf-paper3:   #cdb582;
+  --gf-wood1:    #452717;
+  --gf-wood2:    #2f1a0f;
+}
+
+/* ---------- 屏门骨架（双线框 + 四角角标） ---------- */
+.gf-hero {
+  position: relative;
+  width: min(760px, 92vw);
+  padding: clamp(26px, 4.6vh, 52px) clamp(18px, 4.5vw, 56px);
+  display: flex; flex-direction: column; align-items: center;
+  border: 1px solid rgba(212,175,106,.30);
+  box-shadow: inset 0 0 0 5px rgba(10,8,6,.22), inset 0 0 0 6px rgba(212,175,106,.14);
+  background: rgba(12,9,6,.20);
+}
+.gf-hero::before, .gf-hero::after {
+  content: ""; position: absolute; width: 12px; height: 12px;
+  border: 1px solid rgba(212,175,106,.65);
+}
+.gf-hero::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+.gf-hero::after  { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+
+/* ---------- 文字（先出） ---------- */
+.gf-h1 {
+  font-family: "Ma Shan Zheng", "STKaiti", serif; font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  letter-spacing: .34em; text-indent: .34em;
+  color: #ffd98a;
+  text-shadow: 0 0 30px rgba(255,170,60,.45), 0 2px 18px rgba(0,0,0,.85);
+  opacity: 0;
+}
+.gf-rule { width: min(360px, 62vw); height: 7px; position: relative; margin: clamp(12px, 2vh, 20px) 0; }
+.gf-rule::before, .gf-rule::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gf-gold) 22%, var(--gf-gold) 78%, transparent);
+  transform: scaleX(0);
+}
+.gf-rule::before { top: 0; }
+.gf-rule::after  { top: 5px; opacity: .5; }
+.gf-sub {
+  font-family: "Noto Serif SC", serif;
+  font-size: clamp(.85rem, 1.9vw, 1.05rem);
+  letter-spacing: .46em; text-indent: .46em;
+  color: #e8d5ae;
+  text-shadow: 0 1px 10px rgba(0,0,0,.85);
+  opacity: 0;
+}
+
+/* ---------- 卷轴主按钮（默认收拢在中轴，可展开） ---------- */
+.gf-scroll {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: min(452px, 80vw); height: clamp(62px, 8.4vw, 78px);
+  margin-top: clamp(22px, 4vh, 42px);
+  cursor: pointer; text-decoration: none;
+}
+.gf-scroll .paper {
+  position: absolute; inset: 0; border-radius: 2px;
+  background: linear-gradient(180deg, var(--gf-paper1) 0%, var(--gf-paper2) 50%, var(--gf-paper3) 100%);
+  box-shadow: inset 0 0 0 1px rgba(138,109,59,.85), inset 0 0 0 8px rgba(255,255,255,.10),
+              0 10px 28px rgba(0,0,0,.5);
+  transform: scaleX(0); transform-origin: 50% 50%;
+  transition: filter .3s;
+}
+.gf-scroll .roller {
+  position: absolute; top: -8px; bottom: -8px; width: 15px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #8a6d3b 0%, #e0c48c 42%, #8a6d3b 100%);
+  box-shadow: 0 4px 14px rgba(0,0,0,.5);
+}
+/* 收拢态：两根轴头并拢在轴心（读作一卷合起的卷轴） */
+.gf-scroll .roller.rl { left: calc(50% - 16px); }
+.gf-scroll .roller.rr { left: calc(50% + 1px); }
+.gf-scroll .t {
+  position: relative;
+  font-family: "Ma Shan Zheng", "STKaiti", serif;
+  font-size: clamp(1.1rem, 2.9vw, 1.6rem);
+  letter-spacing: .38em; text-indent: .38em;
+  color: var(--gf-ink); opacity: 0;
+}
+.gf-scroll:hover .paper { filter: brightness(1.06); }
+
+/* ---------- 木牌（次级 / 小控件） ---------- */
+.gf-wood {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: min(200px, 40vw); height: 50px; padding: 0 18px;
+  text-decoration: none; cursor: pointer;
+  font-family: "Noto Serif SC", serif;
+  font-size: clamp(12px, 1.7vw, 14px); letter-spacing: .2em; text-indent: .2em;
+  color: #f0e0bd;
+  background: linear-gradient(180deg, var(--gf-wood1) 0%, var(--gf-wood2) 100%);
+  border: 1px solid rgba(212,175,106,.7);
+  box-shadow: inset 0 0 0 3px rgba(20,12,6,.55), inset 0 0 0 4px rgba(212,175,106,.22);
+  transition: all .28s;
+}
+.gf-wood:hover {
+  color: #ffe6b0; border-color: rgba(255,214,138,.95);
+  background: linear-gradient(180deg, #57301c 0%, #3a2013 100%);
+}
+.gf-wood.small { min-width: 0; height: 38px; padding: 0 14px; font-size: 12px; letter-spacing: .16em; }
+.gf-wood.on {
+  color: #2a1c10;
+  background: linear-gradient(180deg, #e7c98a 0%, #c0913f 100%);
+  border-color: rgba(255,214,138,.95);
+}
+
+.gf-row { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2.4vw, 22px); margin-top: clamp(14px, 2.4vh, 24px); }
+.gf-row .gf-wood { opacity: 0; }   /* 木牌等卷轴展开后再浮现 */
+.gf-dia { width: 7px; height: 7px; background: var(--gf-gold-dim); transform: rotate(45deg); opacity: 0; flex: 0 0 auto; }
+
+/* ---------- 舞台与 HUD ---------- */
+.gf-stage {
+  position: fixed; inset: 0; z-index: 4;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.gf-stage > * { pointer-events: auto; }
+.gf-hud     { opacity: 0; }
+.gf-hud-bl  { position: fixed; left: 22px; bottom: 20px; z-index: 10; }
+.gf-hud-br  { position: fixed; right: 18px; bottom: 52px; z-index: 11; display: none; }
+.gf-colophon {
+  position: fixed; right: 16px; bottom: 14px; z-index: 10;
+  color: rgba(232,213,174,.5); font-size: 11px; letter-spacing: .16em;
+  font-family: "Noto Serif SC", serif; pointer-events: none;
+}
+
+/* ---------- 演出：body.gf-on ---------- */
+body.gf-on .gf-h1               { animation: gfRise  .9s cubic-bezier(.22,1,.36,1) .05s forwards; }
+body.gf-on .gf-rule::before     { animation: gfLine  .8s cubic-bezier(.22,1,.36,1) .50s forwards; }
+body.gf-on .gf-rule::after      { animation: gfLine  .8s cubic-bezier(.22,1,.36,1) .62s forwards; }
+body.gf-on .gf-sub              { animation: gfFade  .7s ease .80s forwards; }
+body.gf-on .gf-scroll .paper    { animation: gfUnfurl 1.0s cubic-bezier(.25,.9,.25,1) 1.30s forwards; }
+body.gf-on .gf-scroll .roller   { animation: gfRollL  1.0s cubic-bezier(.25,.9,.25,1) 1.30s forwards; }
+body.gf-on .gf-scroll .roller.rr{ animation-name: gfRollR; }
+body.gf-on .gf-scroll .t        { animation: gfFade  .5s ease 2.05s forwards; }
+body.gf-on .gf-row .gf-wood     { animation: gfFade  .6s ease 2.35s forwards; }
+body.gf-on .gf-row .gf-dia      { animation: gfFade  .6s ease 2.35s forwards; }
+body.gf-on .gf-row .gf-wood:nth-child(3) { animation-delay: 2.50s; }
+body.gf-on .gf-hud              { animation: gfFade  .7s ease 2.60s forwards; }
+
+@keyframes gfFade   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gfRise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes gfLine   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gfUnfurl { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gfRollL  { from { left: calc(50% - 16px); } to { left: -6px; } }
+@keyframes gfRollR  { from { left: calc(50% + 1px); } to { left: calc(100% - 9px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body.gf-on .gf-h1, body.gf-on .gf-sub, body.gf-on .gf-row .gf-wood,
+  body.gf-on .gf-row .gf-dia, body.gf-on .gf-hud, body.gf-on .gf-scroll .t {
+    animation-duration: .01s; animation-delay: .01s;
+  }
+  body.gf-on .gf-rule::before, body.gf-on .gf-rule::after { animation: gfLine .01s .01s forwards; }
+  body.gf-on .gf-scroll .paper  { animation: gfUnfurl .01s .01s forwards; }
+  body.gf-on .gf-scroll .roller { animation: gfRollL  .01s .01s forwards; }
+  body.gf-on .gf-scroll .roller.rr { animation-name: gfRollR; }
+}

@@ -1,0 +1,24 @@
+Natural Earth vector data
+Terms of use: https://www.naturalearthdata.com/about/terms-of-use/
+All versions of Natural Earth raster and vector map data are in the public domain.
+
+Datasets used, downloaded 2026-10-08 from https://github.com/nvkelso/natural-earth-vector (geojson/):
+- ne_50m_land.geojson                          coastlines, retained in scripts/data/
+  https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/
+- ne_50m_lakes.geojson                         lakes, retained in scripts/data/
+  https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-lakes/
+- ne_110m_geography_regions_polys.geojson      ranges / plateaus / deserts, retained in scripts/data/
+  https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-geography-regions-polygons/
+
+public/assets/world.svg and datang.svg are rebuilt from these vectors by scripts/build_map.py.
+public/assets/relief.png is a shaded-relief raster derived from the same vectors plus authored mountain
+ridge lines; it is a hillshaded illustration, not satellite or elevation imagery.
+This website's Tang regions, rivers, mountain symbols and routes are authored illustrations.
+
+The Tang territory outline was redrawn by hand with reference to
+https://commons.wikimedia.org/wiki/File:Tang_outline_map,_661.svg (Kanguole, CC BY-SA 4.0), itself
+derived from Natural Earth 50m data. It depicts the greatest extent of the Tang empire (c. 661),
+in three tiers: directly governed prefectures, protectorate corridors, and the client/loose-rein
+sphere. No map image pixels or map raster is copied or bundled; only the
+coastline-hugging sea-side runs were spliced onto Natural Earth 50m coastline coordinates.
+Authoring data: scripts/data/tang_boundaries.json (build-only, not shipped).

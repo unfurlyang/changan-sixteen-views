@@ -1,0 +1,10 @@
+{
+  "round": 28,
+  "allOtherOriginalAssetsUnchanged": true,
+  "scope": "独立舆图模块，未修改长安十六景原项目",
+  "preserved": [
+    "src/city.ts",
+    "src/keyboard-pan.ts",
+    "src/types.ts"
+  ]
+}

@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>唐 · 武庫 | 可行走的唐代兵器小博物館</title>
+    <style>
+        html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fdfbf6;font-family:"Songti SC","STSong","Microsoft YaHei",serif}
+        canvas{display:block;touch-action:none}
+
+        #menuDot{position:fixed;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:13px;line-height:30px;color:#8a3a2a;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.18);z-index:10;user-select:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,color .2s}
+        #menuDot:hover{color:#b4452c;transform:none;box-shadow:0 2px 10px rgba(180,69,44,.4)}
+        #menuDot:active{transform:none}
+
+        #menuPanel{position:fixed;top:52px;right:14px;background:rgba(255,255,255,.97);border:1px solid #ccc;border-radius:10px;padding:12px 16px;font:12px/1.6 monospace;color:#444;z-index:10;width:214px;box-sizing:border-box;max-height:calc(100vh - 70px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 4px 18px rgba(0,0,0,.15);user-select:none;opacity:0;visibility:hidden;transform:translateY(-12px) scale(.92);transition:opacity .28s ease,transform .28s cubic-bezier(.34,1.4,.64,1),visibility .28s}
+        #menuPanel.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+        #menuPanel .title{font-weight:bold;margin-bottom:8px;color:#333;letter-spacing:1px}
+        #menuPanel .sub{font-weight:bold;font-size:11px;color:#a8452c;letter-spacing:3px;margin:2px 0 6px}
+        #menuPanel .row{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
+        #menuPanel .sep{height:1px;background:#ddd;margin:10px 0}
+        .toggle{width:38px;height:20px;border-radius:10px;background:#ccc;position:relative;cursor:pointer;flex-shrink:0;transition:background .3s ease,box-shadow .3s}
+        .toggle:hover{box-shadow:0 0 0 3px rgba(180,69,44,.2)}
+        .toggle.on{background:#b4452c;box-shadow:0 0 8px rgba(180,69,44,.5)}
+        .toggle .knob{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .3s cubic-bezier(.34,1.56,.64,1),transform .3s cubic-bezier(.34,1.56,.64,1)}
+        .toggle.on .knob{left:21px}
+        .toggle:active .knob{transform:scale(1)}
+
+        .sliderRow{display:flex;align-items:center;gap:8px;margin:7px 0}
+        .sliderRow .slbl{width:32px;font-size:11px;color:#666;flex-shrink:0}
+        input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;background:#d8d8d8;border-radius:2px;outline:none;margin:0;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#b4452c;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}
+        input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#b4452c;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}
+
+        #wxChips{display:none}
+
+        .viewBtn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:7px 10px;margin:6px 0;border:1px solid #bbb;border-radius:6px;background:#f5f5f5;color:#555;cursor:pointer;font:12px monospace;transition:border-color .2s,color .2s,background .2s,box-shadow .2s}
+        .viewBtn:hover{border-color:#b4452c;color:#a8452c;background:#fbf0ec}
+        .viewBtn.on{background:#b4452c;border-color:#b4452c;color:#fff;box-shadow:0 0 8px rgba(180,69,44,.4)}
+        #resetBtn{margin-top:2px;background:#fdf3f3;border-color:#d8b0b0;color:#a05a5a}
+        #resetBtn:hover{border-color:#c07070;color:#b05050;background:#fbeaea}
+        #resetBtn:active{transform:scale(1)}
+
+        .aboutBox{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+        .authorName{text-align:center;font-weight:bold;font-size:11px;color:#777;letter-spacing:1px;line-height:1.5}
+        .aboutLink{display:block;text-align:center;padding:6px 10px;border:1px solid #bbb;border-radius:6px;background:#f5f5f5;color:#555;text-decoration:none;transition:border-color .2s,color .2s,background .2s,box-shadow .2s,transform .15s}
+        .aboutLink:hover{border-color:#b4452c;color:#a8452c;background:#fbf0ec;box-shadow:0 0 8px rgba(180,69,44,.3)}
+        .aboutLink:active{transform:scale(1)}
+
+        #hud{position:fixed;top:14px;left:14px;z-index:5;user-select:none;pointer-events:none;font:12px monospace;color:#555}
+        #hud .line{background:rgba(255,255,255,.9);border:1px solid #ccc;border-radius:14px;padding:5px 12px;margin-bottom:5px;box-shadow:0 1px 5px rgba(0,0,0,.12);white-space:nowrap}
+        #hud .line b{color:#8a3a2a}
+        #hint{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(150,60,40,.92);color:#fff;border-radius:20px;padding:7px 20px;font:13px/1 "Microsoft YaHei",monospace;z-index:5;box-shadow:0 3px 12px rgba(150,60,40,.4);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+        #hint.show{opacity:1}
+        #hint b{color:#ffd9c8;margin:0 2px}
+        #crosshair{position:fixed;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 6px rgba(0,0,0,.55),inset 0 0 3px rgba(0,0,0,.35);z-index:6;pointer-events:none;display:none}
+        #crosshair.show{display:block}
+        #crosshair::after{content:'';position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;background:#fff;border-radius:50%}
+        #lockTip{position:fixed;left:50%;top:60%;transform:translateX(-50%);background:rgba(150,60,40,.88);color:#fff;border-radius:16px;padding:6px 16px;font:12px/1 "Microsoft YaHei",monospace;z-index:6;box-shadow:0 2px 10px rgba(150,60,40,.4);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+        #lockTip.show{opacity:1}
+        #card{position:fixed;left:14px;bottom:14px;width:260px;background:rgba(255,255,255,.96);border:1px solid #ddd;border-left:4px solid #b4452c;border-radius:8px;padding:10px 13px;font:12px/1.7 "Microsoft YaHei",monospace;color:#444;z-index:6;box-shadow:0 4px 16px rgba(0,0,0,.14);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .3s,transform .3s,visibility .3s}
+        #card.show{opacity:1;visibility:visible;transform:translateY(0)}
+        #card .ct{font-weight:bold;color:#8a3a2a;font-size:14px;letter-spacing:2px;margin-bottom:4px}
+        #card .cd{color:#666;font-size:11px;line-height:1.75}
+        #toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-10px);background:rgba(201,162,39,.96);color:#3a2f14;border-radius:8px;padding:7px 18px;font:13px/1 "Microsoft YaHei",monospace;z-index:7;box-shadow:0 3px 14px rgba(201,162,39,.5);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+        #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        #inspectPanel{position:fixed;right:18px;bottom:18px;width:min(330px,calc(100vw - 36px));background:rgba(255,251,242,.98);border:1px solid #c9bda9;border-top:4px solid #a8312a;border-radius:10px;padding:15px 16px;z-index:8;box-shadow:0 8px 28px rgba(52,33,20,.24);opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
+        #inspectPanel.show{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+        #inspectPanel .inspectKicker{font:11px monospace;letter-spacing:3px;color:#9b6a36;margin-bottom:5px}
+        #inspectPanel .inspectTitle{font:bold 21px "Songti SC","STSong",serif;color:#3b2418;margin-bottom:8px}
+        #inspectPanel .inspectMeta{font:12px/1.6 monospace;color:#8a3a2a;border-bottom:1px solid #ddcfbd;padding-bottom:8px;margin-bottom:8px}
+        #inspectPanel .inspectDesc{font:13px/1.75 "Microsoft YaHei",sans-serif;color:#4d443b}
+        #inspectPanel .inspectClose{position:absolute;right:10px;top:8px;border:0;background:none;color:#8a3a2a;font-size:20px;cursor:pointer}
+        #bootError{position:fixed;inset:0;display:none;place-items:center;background:#fdfbf6;color:#4a3326;font:15px/1.8 "Microsoft YaHei",sans-serif;text-align:center;padding:24px;z-index:99}
+        #bootError.show{display:grid}
+        @media (max-width:600px){#inspectPanel{right:10px;bottom:10px;width:calc(100vw - 20px)}#menuPanel{right:10px;width:220px}}
+
+        #joyZone{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;display:none;touch-action:none}
+        body.touch #joyZone{display:block}
+        #joyBase{position:fixed;width:116px;height:116px;border-radius:50%;border:2px solid rgba(150,60,40,.55);background:rgba(255,255,255,.22);z-index:4;display:none;pointer-events:none;transform:translate(-50%,-50%)}
+        #joyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(150,60,40,.78);border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+        .touchBtn{position:fixed;z-index:4;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(150,60,40,.62);color:#fff;font:bold 13px "Microsoft YaHei",monospace;display:none;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+        body.touch .touchBtn{display:flex}
+        .touchBtn.pressed{background:rgba(150,60,40,.95);transform:scale(.9)}
+        #btnJump{right:20px;bottom:110px}
+        #btnAct{right:20px;bottom:38px}
+        #btnSprint{right:96px;bottom:38px}
+        body.touch #hint{bottom:185px}
+    </style>
+<link rel="stylesheet" href="../../stable-controls.css" data-stable-controls>
+</head>
+
+<body>
+    <button id="menuDot">●</button>
+    <div id="menuPanel">
+        <div class="title">唐 · 武庫</div>
+        <div class="sub">镜 头</div>
+        <div class="viewBtn on" id="viewTpBtn">跟随灵光球</div>
+        <div class="viewBtn" id="viewFixedBtn">俯瞰全景</div>
+        <div class="viewBtn" id="roofViewBtn">俯瞰全景（去顶）</div>
+        <div class="sep"></div>
+        <div class="sub">时 刻</div>
+        <div class="sliderRow"><span class="slbl">时刻</span><input type="range" id="timeSlider" min="0" max="24" step="0.05" value="10"></div>
+        <div class="sliderRow"><span class="slbl">流速</span><input type="range" id="speedSlider" min="0" max="1" step="0.01" value="0.22"></div>
+        <div class="sep"></div>
+        <div class="sub">火 烛</div>
+        <div class="row"><span>长信灯</span>
+            <div class="toggle on" id="lampToggle"><div class="knob"></div></div>
+        </div>
+        <div class="row"><span>庭燎火盆</span>
+            <div class="toggle" id="fireToggle"><div class="knob"></div></div>
+        </div>
+        <div class="sep"></div>
+        <div class="sub">音 效</div>
+        <div class="row"><span>音效开关</span>
+            <div class="toggle on" id="sfxToggle"><div class="knob"></div></div>
+        </div>
+        <div class="sliderRow"><span class="slbl">音量</span><input type="range" id="sfxSlider" min="0" max="1" step="0.01" value="0.6"></div>
+        <div class="row"><span>环境风声</span>
+            <div class="toggle on" id="ambToggle"><div class="knob"></div></div>
+        </div>
+        <div class="sep"></div>
+        <div class="viewBtn" id="resetBtn">回到大门 · 恢复灯火</div>
+        <div class="sep"></div>
+        <div class="sub">导 览</div>
+        <div class="viewBtn" id="nav1">矛 槊 林 立（一层北）</div>
+        <div class="viewBtn" id="nav2">盾 阵 森 然（一层西）</div>
+        <div class="viewBtn" id="nav3">唐 刀 · 百 兵（一层中）</div>
+        <div class="viewBtn" id="nav4">刀 剑 弓 弩（一层南）</div>
+        <div class="viewBtn" id="nav5">唐 甲 十 三（二层北）</div>
+        <div class="viewBtn" id="nav6">钟 鼓 沙 盘（二层南）</div>
+    </div>
+
+    <div id="hud">
+        <div class="line" id="hudClock">10:00 · 晴</div>
+        <div class="line" id="hudPlace">一层 · 兵器陈列</div>
+        <div class="line" id="hudPick">铜镞 <b>0</b> / 12</div>
+    </div>
+    <div id="hint"></div>
+    <div id="card"><div class="ct"></div><div class="cd"></div></div>
+    <div id="toast"></div>
+    <section id="inspectPanel" aria-live="polite">
+        <button class="inspectClose" id="inspectClose" aria-label="关闭近看">×</button>
+        <div class="inspectKicker">近 看 展 品</div>
+        <div class="inspectTitle" id="inspectTitle"></div>
+        <div class="inspectMeta" id="inspectMeta"></div>
+        <div class="inspectDesc" id="inspectDesc"></div>
+    </section>
+    <div id="bootError">武库暂时无法点亮。请使用现代浏览器并确认项目中的 <b>lib/three.min.js</b> 文件完整，然后重新打开。</div>
+
+    <div id="joyZone"></div>
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div class="touchBtn" id="btnSprint">疾走</div>
+    <div class="touchBtn" id="btnJump">跳</div>
+    <div class="touchBtn" id="btnAct">交互</div>
+
+    <script src="lib/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined')
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    </script>
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==========================================================
+             *  0. 环境
+             * ========================================================== */
+            const mqCoarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+            const mqFine = window.matchMedia ? window.matchMedia('(pointer: fine)').matches : true;
+            const IS_TOUCH = mqCoarse || (('ontouchstart' in window) && navigator.maxTouchPoints > 0 && !mqFine);
+            if (IS_TOUCH) document.body.classList.add('touch');
+
+            /* ==========================================================
+             *  1. 合成音效引擎（WebAudio，无外部资源）
+             * ========================================================== */
+            const SND = (() => {
+                let ctx = null, master = null, ambBus = null, on = true, ambOn = true, vol = 0.6, noiseBuf = null;
+                function ac() {
+                    if (!ctx) {
+                        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+                        master = ctx.createGain(); master.gain.value = vol; master.connect(ctx.destination);
+                        ambBus = ctx.createGain(); ambBus.gain.value = 0; ambBus.connect(master);
+                    }
+                    if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+                    return ctx;
+                }
+                function nb() {
+                    const a = ac(); if (!a) return null;
+                    if (!noiseBuf) {
+                        const n = a.sampleRate * 2;
+                        noiseBuf = a.createBuffer(1, n, a.sampleRate);
+                        const d = noiseBuf.getChannelData(0);
+                        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+                    }
+                    return noiseBuf;
+                }
+                function env(g, t, a, d, peak) {
+                    g.gain.setValueAtTime(0.0001, t);
+                    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+                }
+                function tone(freq, dur, type, gain, opt) {
+                    const a = ac(); if (!a || !on) return;
+                    const o = a.createOscillator(), g = a.createGain();
+                    const t = a.currentTime + (opt && opt.delay ? opt.delay : 0);
+                    o.type = type || 'sine';
+                    o.frequency.setValueAtTime(freq, t);
+                    if (opt && opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t + dur * (opt.sweep || 1));
+                    if (opt && opt.detune) o.detune.value = opt.detune;
+                    env(g, t, (opt && opt.attack) || 0.006, dur, gain);
+                    o.connect(g); g.connect(master);
+                    o.start(t); o.stop(t + dur + 0.08);
+                }
+                function noise(dur, gain, opt) {
+                    const a = ac(); if (!a || !on) return;
+                    const b = nb(); if (!b) return;
+                    const s = a.createBufferSource(); s.buffer = b;
+                    const f = a.createBiquadFilter(); f.type = (opt && opt.type) || 'bandpass';
+                    f.frequency.value = (opt && opt.freq) || 1200;
+                    f.Q.value = (opt && opt.q) || 1.1;
+                    const g = a.createGain();
+                    const t = a.currentTime + ((opt && opt.delay) || 0);
+                    env(g, t, (opt && opt.attack) || 0.004, dur, gain);
+                    s.connect(f); f.connect(g); g.connect(master);
+                    s.start(t); s.stop(t + dur + 0.05);
+                }
+                /* 脉冲（脚步、马蹄、敲击） */
+                function thud(freq, dur, gain, type, opt) {
+                    tone(freq, dur, type || 'sine', gain, opt);
+                    noise(dur * 0.5, gain * 0.5, { type: 'lowpass', freq: (opt && opt.lp) || 500, q: 0.7 });
+                }
+                /* 环境声：风 / 雨 / 蝉 */
+                let windS = null, windG = null, windF = null;
+                function startAmb() {
+                    const a = ac(); if (!a || windS) return;
+                    const b = nb(); if (!b) return;
+                    windS = a.createBufferSource(); windS.buffer = b; windS.loop = true;
+                    windF = a.createBiquadFilter(); windF.type = 'lowpass'; windF.frequency.value = 420; windF.Q.value = 0.6;
+                    windG = a.createGain(); windG.gain.value = 0.0;
+                    windS.connect(windF); windF.connect(windG); windG.connect(ambBus);
+                    windS.start();
+                }
+                function setAmb(level, bright) {
+                    startAmb(); if (!windG || !ctx) return;
+                    const t = ctx.currentTime;
+                    windG.gain.setTargetAtTime(ambOn ? level * 0.16 : 0, t, 0.8);
+                    if (windF) windF.frequency.setTargetAtTime(bright || 420, t, 0.8);
+                }
+                return {
+                    resume() { ac(); },
+                    play(name, opt) {
+                        if (!on) return;
+                        const p = opt || {};
+                        switch (name) {
+                            /* 脚步（左右交替，石地与木楼板音色不同） */
+                            case 'step':
+                                if (p.wood) { thud(150, 0.10, 0.34, 'sine', { lp: 900 }); noise(0.06, 0.10, { freq: 2600, q: 0.8 }); }
+                                else { thud(105, 0.09, 0.30, 'sine', { lp: 420 }); noise(0.05, 0.07, { freq: 1800, q: 0.7 }); }
+                                break;
+                            /* 甲叶相击：本局最常用的"人味"音 */
+                            case 'armor':
+                                for (let i = 0; i < 3; i++) noise(0.05, 0.10, { freq: 2600 + i * 900, q: 3.2, delay: i * 0.035 });
+                                tone(2400, 0.10, 'triangle', 0.05, { to: 1500 });
+                                break;
+                            case 'jump': tone(420, 0.16, 'sine', 0.20, { to: 900 }); noise(0.10, 0.10, { freq: 1400 }); break;
+                            case 'land': thud(80, 0.18, 0.42, 'sine', { lp: 320 }); noise(0.10, 0.12, { freq: 700 }); break;
+                            /* 刀剑 */
+                            case 'sword': tone(1900, 0.34, 'triangle', 0.20, { to: 700 }); tone(2900, 0.20, 'sine', 0.10); noise(0.26, 0.12, { freq: 4200, q: 2.4 }); break;
+                            case 'sheathe': noise(0.20, 0.16, { freq: 2000, q: 3.0 }); tone(900, 0.20, 'triangle', 0.10, { to: 420 }); break;
+                            case 'clash':
+                                for (let i = 0; i < 4; i++) tone(1600 + i * 520, 0.42, 'triangle', 0.11, { to: 620, delay: i * 0.012 });
+                                noise(0.34, 0.18, { freq: 3600, q: 1.6 }); break;
+                            /* 钟 / 铙 */
+                            case 'bell': {
+                                const f = p.freq || 300;
+                                [1, 2.02, 2.98, 4.1, 5.42].forEach((m, i) => tone(f * m, 1.5 - i * 0.16, 'sine', 0.26 / (i + 1.1)));
+                                noise(0.5, 0.10, { freq: 700, q: 0.8, attack: 0.02 });
+                                break;
+                            }
+                            case 'chime': [1, 1.5, 2.4].forEach((m, i) => tone(760 * m, 0.5, 'sine', 0.15 / (i + 1), { delay: i * 0.10 })); break;
+                            /* 鼓 */
+                            case 'drum': {
+                                const f = p.freq || 88;
+                                tone(f, 0.34, 'sine', 0.60, { to: f * 0.5 });
+                                tone(f * 1.9, 0.16, 'square', 0.09, { to: f * 0.9 });
+                                noise(0.12, 0.16, { type: 'lowpass', freq: 900 });
+                                break;
+                            }
+                            case 'drum2': { const f = 130; tone(f, 0.22, 'sine', 0.45, { to: f * 0.6 }); noise(0.09, 0.13, { type: 'lowpass', freq: 1200 }); break; }
+                            /* 牛角号 / 号角 */
+                            case 'horn':
+                                tone(174, 1.5, 'sawtooth', 0.14, { attack: 0.22 });
+                                tone(261, 1.5, 'sine', 0.09, { attack: 0.28, delay: 0.03 });
+                                noise(1.2, 0.05, { type: 'lowpass', freq: 800, attack: 0.3 });
+                                break;
+                            /* 马 */
+                            case 'neigh':
+                                for (let i = 0; i < 7; i++) tone(520 - i * 34, 0.16, 'sawtooth', 0.11, { to: 300 - i * 18, delay: i * 0.085 });
+                                noise(0.9, 0.07, { freq: 1200, q: 0.7, attack: 0.06 });
+                                break;
+                            case 'hoof': for (let i = 0; i < 4; i++) thud(120, 0.09, 0.30, 'sine', { lp: 500, delay: i * 0.13 }); break;
+                            /* 门 */
+                            case 'door': {
+                                noise(0.9, 0.13, { type: 'lowpass', freq: 300, attack: 0.06 });
+                                tone(72, 0.7, 'sine', 0.22, { to: 58, attack: 0.05 });
+                                tone(180, 0.5, 'triangle', 0.06, { to: 120, delay: 0.05 });
+                                break;
+                            }
+                            case 'bolt': thud(160, 0.14, 0.34, 'square', { lp: 1200 }); break;
+                            /* 火 */
+                            case 'fire': noise(0.5, 0.20, { type: 'lowpass', freq: 1100, attack: 0.03 }); tone(140, 0.3, 'sine', 0.12, { to: 80 }); break;
+                            case 'torch': noise(0.35, 0.16, { freq: 1800, q: 0.8 }); tone(560, 0.2, 'triangle', 0.08, { to: 300 }); break;
+                            /* 弓弩 */
+                            case 'bow': { noise(0.09, 0.20, { freq: 900, q: 1.2 }); tone(320, 0.14, 'triangle', 0.16, { to: 140 }); break; }
+                            case 'arrow': { for (let i = 0; i < 6; i++) noise(0.05, 0.09, { freq: 3000 + i * 260, q: 4, delay: i * 0.05 }); tone(1800, 0.4, 'triangle', 0.07, { to: 500 }); break; }
+                            case 'thudWood': thud(150, 0.13, 0.34, 'square', { lp: 900 }); break;
+                            /* 拾取 */
+                            case 'coin': tone(1320, 0.14, 'triangle', 0.16); tone(1980, 0.26, 'sine', 0.13, { delay: 0.06 }); break;
+                            case 'all': [1, 1.25, 1.5, 2].forEach((m, i) => tone(880 * m, 0.7, 'sine', 0.16 / (i + 1), { delay: i * 0.13 })); break;
+                            /* 灵光 */
+                            case 'orb': tone(660, 0.5, 'sine', 0.14, { to: 1320 }); tone(990, 0.5, 'sine', 0.09, { to: 1760, delay: 0.05 }); break;
+                            case 'ui': tone(620, 0.06, 'sine', 0.12); break;
+                            case 'swish': noise(0.22, 0.10, { freq: 700, q: 0.7 }); break;
+                            default: tone(440, 0.08, 'sine', 0.10);
+                        }
+                    },
+                    setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = vol; },
+                    setEnabled(v) { on = !!v; if (!on && windG && ctx) windG.gain.setTargetAtTime(0, ctx.currentTime, 0.1); if (on) ac(); },
+                    isEnabled() { return on; },
+                    setAmbEnabled(v) { ambOn = !!v; if (!v) setAmb(0, 400); else if (windG && ctx) setAmb(0.045, 500); },
+                    setAmb
+                };
+            })();
+
+            /* ==========================================================
+             *  2. 场景 / 相机 / 渲染器
+             * ========================================================== */
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xfdfbf6);
+            scene.fog = new THREE.Fog(0xfdfbf6, 70, 190);
+
+            const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.05, 460);
+            let renderer;
+            try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+            catch (err) { const b = document.getElementById('bootError'); if (b) b.classList.add('show'); throw err; }
+            renderer.outputEncoding = THREE.sRGBEncoding; renderer.setPixelRatio(Math.min(devicePixelRatio, IS_TOUCH ? 1.5 : 2));
+            renderer.setSize(innerWidth, innerHeight);
+            document.body.appendChild(renderer.domElement);
+            renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const b = document.getElementById('bootError'); if (b) { b.textContent = '渲染上下文已暂停，请刷新页面重新点亮武库。'; b.classList.add('show'); } });
+
+            const MAT = new THREE.LineBasicMaterial({ color: 0x1a1614 });
+            const IN_MAT = new THREE.LineBasicMaterial({ color: 0x8a8a8a });
+
+            /* ==========================================================
+             *  3. 全局 FILL 着色器
+             * ========================================================== */
+            const FILL = new THREE.ShaderMaterial({
+                uniforms: {
+                    uColor: { value: new THREE.Color(0xffffff) },
+                    uTint: { value: new THREE.Color(0xffffff) },
+                    uEaveY: { value: 7.0 }, uEaveX: { value: 6.6 }, uEaveZ: { value: 8.6 },
+                    uFireCenter: { value: new THREE.Vector3(0, 0.5, 5.2) },
+                    uFireRadius: { value: 8.0 },
+                    uFireColorNear: { value: new THREE.Color(1.0, 0.60, 0.24) },
+                    uFireColorFar: { value: new THREE.Color(0.74, 0.24, 0.08) },
+                    uFireStrength: { value: 0.0 },
+                    uLampCenter: { value: new THREE.Vector3(0, 5.1, -1.0) },
+                    uLampRadius: { value: 13.0 },
+                    uLampColorNear: { value: new THREE.Color(1.0, 0.84, 0.60) },
+                    uLampColorFar: { value: new THREE.Color(1.0, 0.58, 0.34) },
+                    uLampStrength: { value: 0.0 },
+                    uDaylight: { value: 0.0 }, uTime: { value: 0 },
+                    uPtPos: {
+                        value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(),
+                        new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
+                    },
+                    uPtCol: {
+                        value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color(),
+                        new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()]
+                    },
+                    uPtCfg: {
+                        value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(),
+                        new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()]
+                    },
+                    uPtCount: { value: 10 }
+                },
+                vertexShader: `
+                    varying vec3 vWorldPos;
+                    varying vec3 vWorldNormal;
+                    void main() {
+                        vec4 wp = modelMatrix * vec4(position, 1.0);
+                        vWorldPos = wp.xyz;
+                        vWorldNormal = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+                        gl_Position = projectionMatrix * viewMatrix * wp;
+                    }`,
+                fragmentShader: `
+                    uniform vec3 uColor, uTint;
+                    uniform float uEaveY, uEaveX, uEaveZ;
+                    uniform vec3 uFireCenter, uFireColorNear, uFireColorFar;
+                    uniform float uFireRadius, uFireStrength;
+                    uniform vec3 uLampCenter, uLampColorNear, uLampColorFar;
+                    uniform float uLampRadius, uLampStrength;
+                    uniform float uDaylight, uTime;
+                    uniform vec3 uPtPos[10];
+                    uniform vec3 uPtCol[10];
+                    uniform vec4 uPtCfg[10];
+                    uniform int uPtCount;
+                    varying vec3 vWorldPos;
+                    varying vec3 vWorldNormal;
+
+                    void main() {
+                        vec3 finalColor = uColor * uTint;
+                        float sy = clamp(smoothstep(uEaveY - 0.25, uEaveY, vWorldPos.y), 0.0, 1.0);
+                        float limX = uEaveX * (1.0 - sy);
+                        float limZ = uEaveZ * (1.0 - sy);
+                        float inX = 1.0 - smoothstep(limX - 0.14, limX, abs(vWorldPos.x));
+                        float inZ = 1.0 - smoothstep(limZ - 0.14, limZ, abs(vWorldPos.z));
+                        float room = inX * inZ;
+
+                        if (room > 0.004 && uFireStrength > 0.004) {
+                            vec3 toF = uFireCenter - vWorldPos;
+                            float dF = length(toF);
+                            vec3 dFd = toF / max(dF, 0.0001);
+                            float nF = dot(normalize(vWorldNormal), dFd);
+                            float faceF = smoothstep(-0.10, 0.48, nF);
+                            float tF = clamp(1.0 - dF / uFireRadius, 0.0, 1.0);
+                            float aF = tF * tF * 0.78 + tF * 0.22;
+                            vec3 cF = mix(uFireColorFar, uFireColorNear, tF);
+                            float fl = 0.86 + 0.09 * sin(uTime * 6.3 + dF * 1.4) + 0.035 * sin(uTime * 11.7 + 2.1) + 0.025 * sin(uTime * 19.3 + 5.0);
+                            finalColor += cF * uFireStrength * fl * (1.0 - uDaylight * 0.8)
+                                * (aF * faceF * 0.60 + aF * 0.17 * (0.35 + 0.65 * smoothstep(-0.5, 0.3, nF))) * room;
+                        }
+                        if (room > 0.004 && uLampStrength > 0.004) {
+                            vec3 toL = uLampCenter - vWorldPos;
+                            float dL = length(toL);
+                            vec3 dLd = toL / max(dL, 0.0001);
+                            float nL = dot(normalize(vWorldNormal), dLd);
+                            float faceL = smoothstep(-0.10, 0.48, nL);
+                            float tL = clamp(1.0 - dL / uLampRadius, 0.0, 1.0);
+                            float aL = tL * tL * 0.78 + tL * 0.22;
+                            vec3 cL = mix(uLampColorFar, uLampColorNear, tL);
+                            float flL = 0.93 + 0.045 * sin(uTime * 2.1 + dL * 0.8) + 0.025 * sin(uTime * 4.7 + 1.3);
+                            finalColor += cL * uLampStrength * flL * (1.0 - uDaylight * 0.8)
+                                * (aL * faceL * 0.62 + aL * 0.20 * (0.35 + 0.65 * smoothstep(-0.5, 0.3, nL))) * room;
+                        }
+                        for (int i = 0; i < 10; i++) {
+                            if (i >= uPtCount) break;
+                            float s = uPtCfg[i].y;
+                            if (s < 0.003) continue;
+                            float yMask = smoothstep(uPtCfg[i].z, uPtCfg[i].z + 0.15, vWorldPos.y)
+                                * (1.0 - smoothstep(uPtCfg[i].w - 0.15, uPtCfg[i].w, vWorldPos.y));
+                            float rm = room * yMask;
+                            if (rm < 0.004) continue;
+                            vec3 toP = uPtPos[i] - vWorldPos;
+                            float dP = length(toP);
+                            float tP = clamp(1.0 - dP / uPtCfg[i].x, 0.0, 1.0);
+                            float aP = tP * tP * 0.78 + tP * 0.22;
+                            vec3 cP = uPtCol[i] * (0.60 + 0.40 * tP);
+                            vec3 dPd = toP / max(dP, 0.0001);
+                            float nP = dot(normalize(vWorldNormal), dPd);
+                            float faceP = smoothstep(-0.10, 0.48, nP);
+                            float flP = 0.90 + 0.06 * sin(uTime * (5.1 + float(i) * 1.7) + dP * 1.2 + float(i) * 2.4)
+                                + 0.04 * sin(uTime * (9.3 + float(i) * 0.9) + float(i));
+                            finalColor += cP * s * flP * (1.0 - uDaylight * 0.7)
+                                * (aP * faceP * 0.52 + aP * 0.17 * (0.35 + 0.65 * smoothstep(-0.5, 0.3, nP))) * rm;
+                        }
+                        gl_FragColor = vec4(finalColor, 1.0);
+                    }`,
+                side: THREE.DoubleSide,
+                polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+            });
+            function LITMAT(hex, opts) {
+                const u = { uTint: { value: new THREE.Color(hex) } };
+                for (const k in FILL.uniforms) if (k !== 'uTint') u[k] = FILL.uniforms[k];
+                const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: FILL.vertexShader, fragmentShader: FILL.fragmentShader });
+                if (opts) for (const k in opts) m[k] = opts[k];
+                return m;
+            }
+
+            /* ---- 唐代色调 ---- */
+            const C_ZHU = 0xa8312a, C_ZHU_D = 0x8c2a22, C_MU = 0xb08a5a, C_MU_D = 0x8a6a44;
+            const C_IVORY = 0xfcf9f2, C_STONE = 0xcfc7b8, C_TILE = 0x55636b, C_GOLD = 0xc9a227;
+            const C_BRONZE = 0x9a7b4f, C_IRON = 0x8d949c, C_IRON_D = 0x6a7078, C_STEEL = 0xdfe6ec;
+            const C_REDLAC = 0x9e2b25, C_LAQ_BLK = 0x33302e, C_LEATHER = 0xa9663f, C_LEATHER_D = 0x7c4a2c;
+            const C_HORSE = 0x8a5a3c, C_HORSE_B = 0x4a3428, C_HORSE_C = 0xd8c19a, C_MANE = 0x2e2620;
+            const C_BONE = 0xf2ead9, C_CLOTH = 0xefe4cd, C_GREEN = 0x5d7a54, C_BLUE = 0x49708f;
+            const C_SKIN = 0xe8c39a;
+
+            /* ==========================================================
+             *  4. 几何工具
+             * ========================================================== */
+            const V = (x, y, z) => new THREE.Vector3(x, y, z);
+            const geo = pts => new THREE.BufferGeometry().setFromPoints(pts.map(p => V(p[0], p[1], p[2])));
+            const line = pts => new THREE.Line(geo(pts), MAT);
+            function faceted(g) { const n = g.toNonIndexed(); n.computeVertexNormals(); return n; }
+            function edge(g, threshold, lmat) {
+                const grp = new THREE.Group();
+                grp.add(new THREE.Mesh(g, FILL));
+                grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, threshold === undefined ? 1 : threshold), lmat || MAT));
+                return grp;
+            }
+            const box = (w, h, d) => edge(new THREE.BoxGeometry(w, h, d));
+            const cyl = (rt, rb, h, seg) => edge(new THREE.CylinderGeometry(rt, rb, h, seg || 10));
+            const cone = (r, h, seg) => edge(new THREE.ConeGeometry(r, h, seg || 8));
+            const sph = (r, a, b) => edge(faceted(new THREE.SphereGeometry(r, a || 12, b || 8)));
+            const tor = (r, t, a, b) => edge(new THREE.TorusGeometry(r, t, a || 6, b || 18));
+            function put(o, x, y, z, rx, ry, rz, parent) {
+                o.position.set(x, y, z);
+                if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz;
+                (parent || scene).add(o); return o;
+            }
+            function logBetween(p1, p2, r, parent, seg) {
+                const v = V(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+                const L = cyl(r, r, v.length(), seg || 8);
+                L.position.set((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2);
+                L.quaternion.setFromUnitVectors(V(0, 1, 0), v.clone().normalize());
+                (parent || scene).add(L); return L;
+            }
+
+            /* ==========================================================
+             *  5. 铭牌（Canvas 贴图）
+             * ========================================================== */
+            const plateGroup = new THREE.Group(); scene.add(plateGroup);
+            const labelMats = [];
+            function labelCanvas(lines, opt) {
+                const o = opt || {};
+                const W = o.w || 512, H = o.h || 176;
+                const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+                const c = cv.getContext('2d');
+                c.fillStyle = o.bg || '#fbf6e8'; c.fillRect(0, 0, W, H);
+                if (o.ribbon) { c.fillStyle = o.ribbon; c.fillRect(0, 0, W, 14); c.fillRect(0, H - 14, W, 14); }
+                c.strokeStyle = '#1a1614'; c.lineWidth = 7; c.strokeRect(5, 5, W - 10, H - 10);
+                c.lineWidth = 2; c.strokeRect(15, 15, W - 30, H - 30);
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                const arr = lines.filter(s => s !== undefined && s !== null && s !== '');
+                arr.forEach((ln, i) => {
+                    const big = i === 0;
+                    const size = big ? (o.ts || Math.min(74, (W - 70) / Math.max(2, ln.length) * 1.35)) : (o.ss || 30);
+                    c.fillStyle = big ? '#1a1614' : '#4a423a';
+                    c.font = (big ? 'bold ' : '') + size.toFixed(0) + 'px "Microsoft YaHei","Songti SC",serif';
+                    c.fillText(ln, W / 2, 30 + ((H - 60) / arr.length) * (i + 0.5));
+                });
+                const t = new THREE.CanvasTexture(cv); t.minFilter = THREE.LinearFilter;
+                return t;
+            }
+            function plaque(x, z, lines, opt) {
+                const o = opt || {};
+                const w = o.w || 0.52, h = o.h || 0.20;
+                const g = new THREE.Group();
+                const m = new THREE.MeshBasicMaterial({ map: labelCanvas(lines, o), transparent: true });
+                labelMats.push(m);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m), 0, 0, 0.008, 0, 0, 0, g);
+                g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h)), MAT));
+                const standH = o.standH === undefined ? 0.52 : o.standH;
+                put(cyl(0.016, 0.02, standH, 6), 0, -standH / 2 - h / 2 + 0.02, -0.02, 0, 0, 0, g);
+                g.rotation.x = o.tilt === undefined ? -0.42 : o.tilt;
+                g.rotation.y = o.ry || 0;
+                g.position.set(x, (o.y === undefined ? standH * 0.62 + h * 0.5 : o.y), z);
+                plateGroup.add(g);
+                return g;
+            }
+            function wallText(x, y, z, ry, lines, w, h, opt) {
+                const o = opt || {};
+                const m = new THREE.MeshBasicMaterial({ map: labelCanvas(lines, o), transparent: true });
+                labelMats.push(m);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m), x, y, z, 0, ry || 0, 0);
+                put(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h)), MAT), x, y, z, 0, ry || 0, 0);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(w + 0.10, h + 0.10), LITMAT(o.frame || C_MU_D)),
+                    x, y, z - Math.cos(ry || 0) * 0.012, 0, ry || 0, 0);
+                return m;
+            }
+            function latticeWindow(w, h, cols, rows) {
+                const g = new THREE.Group();
+                put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+                    color: 0xfdf7e6, transparent: true, opacity: 0.45, side: THREE.DoubleSide
+                })), 0, 0, 0, 0, 0, 0, g);
+                g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w, h)), MAT));
+                for (let i = 1; i < cols; i++) put(line([[-w / 2 + w * i / cols, -h / 2, 0], [-w / 2 + w * i / cols, h / 2, 0]]), 0, 0, 0, 0, 0, 0, g);
+                for (let j = 1; j < rows; j++) put(line([[-w / 2, -h / 2 + h * j / rows, 0], [w / 2, -h / 2 + h * j / rows, 0]]), 0, 0, 0, 0, 0, 0, g);
+                for (let i = 0; i <= cols * 2; i++) put(line([[-w / 2 + w * i / (cols * 2), -h / 2, 0.01], [-w / 2 + w * i / (cols * 2), h / 2, 0.01]]), 0, 0, 0, 0, 0, 0, g);
+                return g;
+            }
+
+            /* ==========================================================
+             *  6. 尺寸常量
+             * ========================================================== */
+            const BASE_Y = 0.50;     // 台基顶面
+            const DECK = 3.00;       // 二层楼面
+            const DECK_T = 0.22;
+            const CEIL2 = 6.40;      // 二层天花
+            const WALL_TOP = 7.00;
+            const WX = 4.00;         // 东西内墙半宽
+            const WZ = 8.00;         // 南北内墙半深
+            const EAVE_X = 6.40, EAVE_Z = 10.20, EAVE_Y = 7.10;
+            const RIDGE_Y = 9.60, CAP_W = 1.8, CAP_D = 2.6;
+            const WAIST_Y = 3.16;    // 腰线（标出二层楼面）
+
+            /* ==========================================================
+             *  7. 地面 / 台基 / 踏道
+             * ========================================================== */
+            put(new THREE.Mesh(new THREE.PlaneGeometry(300, 300), FILL), 0, -0.01, 0, -Math.PI / 2, 0, 0);
+            for (let z = -30; z <= 30; z += 1.6) put(line([[-30, 0.006, z], [30, 0.006, z]]), 0, 0, 0);
+            for (let x = -30; x <= 30; x += 1.6) put(line([[x, 0.006, -30], [x, 0.006, 30]]), 0, 0, 0);
+            (function podium() {
+                put(box(WX * 2 + 3.0, BASE_Y, WZ * 2 + 3.0), 0, BASE_Y / 2, 0);
+                put(box(WX * 2 + 3.3, 0.10, 0.22), 0, BASE_Y + 0.04, WZ + 1.60);
+                put(box(WX * 2 + 3.3, 0.10, 0.22), 0, BASE_Y + 0.04, -(WZ + 1.60));
+                put(box(0.22, 0.10, WZ * 2 + 3.2), WX + 1.58, BASE_Y + 0.04, 0);
+                put(box(0.22, 0.10, WZ * 2 + 3.2), -(WX + 1.58), BASE_Y + 0.04, 0);
+                for (let i = 0; i < 3; i++) {
+                    const w = 4.2 + i * 0.5;
+                    put(box(w, 0.10, 0.60), 0, BASE_Y - (i + 1) * (BASE_Y / 4) + 0.30, WZ + 1.72 + i * 0.58);
+                }
+                const rb = (x1, z1, x2, z2) => {
+                    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+                    const n = Math.max(2, Math.round(len / 1.5));
+                    put(box(0.16, 0.13, len), (x1 + x2) / 2, BASE_Y + 0.98, (z1 + z2) / 2, 0, ang, 0);
+                    for (let i = 0; i <= n; i++) put(box(0.11, 0.84, 0.11), x1 + dx * (i / n), BASE_Y + 0.48, z1 + dz * (i / n));
+                };
+                rb(-(WX + 1.45), WZ + 1.5, -2.4, WZ + 1.5); rb(2.4, WZ + 1.5, WX + 1.45, WZ + 1.5);
+                rb(-(WX + 1.45), -(WZ + 1.5), WX + 1.45, -(WZ + 1.5));
+                rb(WX + 1.45, -(WZ + 1.5), WX + 1.45, WZ + 1.5);
+                rb(-(WX + 1.45), -(WZ + 1.5), -(WX + 1.45), WZ + 1.5);
+            })();
+
+            /* ==========================================================
+             *  8. 墙 / 门窗
+             * ========================================================== */
+            function panelWall(along, fixed, halfLen, openings) {
+                const g = new THREE.Group();
+                const H = WALL_TOP, T = 0.34;
+                let segs = [[-halfLen, halfLen]];
+                for (const op of openings.slice().sort((a, b) => a.c - b.c)) {
+                    const next = [];
+                    for (const [a, b] of segs) {
+                        const lo = op.c - op.hw, hi = op.c + op.hw;
+                        if (hi <= a || lo >= b) { next.push([a, b]); continue; }
+                        if (lo > a) next.push([a, lo]);
+                        if (hi < b) next.push([hi, b]);
+                    }
+                    segs = next;
+                }
+                for (const [a, b] of segs) {
+                    if (b - a < 0.05) continue;
+                    const L = b - a;
+                    const m = along === 'x' ? box(L, H, T) : box(T, H, L);
+                    put(m, along === 'x' ? (a + b) / 2 : fixed, BASE_Y + H / 2, along === 'x' ? fixed : (a + b) / 2, 0, 0, 0, g);
+                    const cap = along === 'x' ? box(L, 0.10, T + 0.14) : box(T + 0.14, 0.10, L);
+                    put(cap, along === 'x' ? (a + b) / 2 : fixed, BASE_Y + H + 0.05, along === 'x' ? fixed : (a + b) / 2, 0, 0, 0, g);
+                }
+                for (const op of openings) {
+                    const upH = H - (op.y1 - BASE_Y);
+                    if (upH > 0.05) {
+                        const m = along === 'x' ? box(op.hw * 2, upH, T) : box(T, upH, op.hw * 2);
+                        put(m, along === 'x' ? op.c : fixed, op.y1 + upH / 2, along === 'x' ? fixed : op.c, 0, 0, 0, g);
+                    }
+                    const fw = 0.22, fh = op.y1 - op.y0;
+                    if (fh > 0.05) {
+                        for (const s of [-1, 1]) {
+                            const m = along === 'x' ? box(fw, fh, T + 0.10) : box(T + 0.10, fh, fw);
+                            put(m, along === 'x' ? op.c + s * op.hw : fixed, op.y0 + fh / 2, along === 'x' ? fixed : op.c + s * op.hw, 0, 0, 0, g);
+                        }
+                        const lint = along === 'x' ? box(op.hw * 2 + fw, 0.22, T + 0.12) : box(T + 0.12, 0.22, op.hw * 2 + fw);
+                        put(lint, along === 'x' ? op.c : fixed, op.y1 + 0.11, along === 'x' ? fixed : op.c, 0, 0, 0, g);
+                    }
+                }
+                scene.add(g);
+            }
+            const OP_DOOR = { c: 0, hw: 1.20, y0: BASE_Y, y1: BASE_Y + 2.55 };
+            const OP_FL = { c: -2.6, hw: 0.95, y0: 3.90, y1: 6.10 };
+            const OP_FR = { c: 2.6, hw: 0.95, y0: 3.90, y1: 6.10 };
+            const OP_EL = { c: -3.8, hw: 1.00, y0: 3.90, y1: 6.10 };
+            const OP_ER = { c: 3.8, hw: 1.00, y0: 3.90, y1: 6.10 };
+            const OP_WL = { c: -3.8, hw: 1.00, y0: 3.90, y1: 6.10 };
+            const OP_WR = { c: 3.8, hw: 1.00, y0: 3.90, y1: 6.10 };
+
+            panelWall('x', WZ, WX, [OP_DOOR, OP_FL, OP_FR]);
+            panelWall('x', -WZ, WX, [OP_FL, OP_FR]);
+            panelWall('z', WX, WZ, [OP_EL, OP_ER]);
+            panelWall('z', -WX, WZ, [OP_WL, OP_WR]);
+
+            function putWindow(x, y, z, ry, op, h) {
+                put(latticeWindow(op.hw * 2 - 0.12, h, 3, 4), x, y, z, 0, ry, 0);
+            }
+            putWindow(OP_FL.c, 5.00, WZ + 0.17, 0, OP_FL, 2.10);
+            putWindow(OP_FR.c, 5.00, WZ + 0.17, 0, OP_FR, 2.10);
+            putWindow(OP_FL.c, 5.00, -WZ - 0.17, Math.PI, OP_FL, 2.10);
+            putWindow(OP_FR.c, 5.00, -WZ - 0.17, Math.PI, OP_FR, 2.10);
+            putWindow(WX + 0.17, 5.00, OP_EL.c, Math.PI / 2, OP_EL, 2.10);
+            putWindow(WX + 0.17, 5.00, OP_ER.c, Math.PI / 2, OP_ER, 2.10);
+            putWindow(-WX - 0.17, 5.00, OP_WL.c, -Math.PI / 2, OP_WL, 2.10);
+            putWindow(-WX - 0.17, 5.00, OP_WR.c, -Math.PI / 2, OP_WR, 2.10);
+            /* 一层窗（腰线以下，只作采光与外观） */
+            for (const w of [[-2.6, WZ], [2.6, WZ], [-2.6, -WZ], [2.6, -WZ]]) putWindow(w[0], 1.85, w[1] + (w[1] > 0 ? 0.17 : -0.17), w[1] > 0 ? 0 : Math.PI, OP_FL, 1.5);
+
+            /* 大门（双扇，可开合） */
+            const doorL = new THREE.Group(), doorR = new THREE.Group();
+            const DOOR_W = 1.16, DOOR_H = 2.55;
+            function doorLeaf(sign) {
+                const g = new THREE.Group();
+                put(box(DOOR_W, DOOR_H, 0.09), sign * DOOR_W / 2, 0, 0, 0, 0, 0, g);
+                for (let i = 0; i < 5; i++) put(line([[0.06, -DOOR_H / 2 + 0.28 + i * 0.48, 0.05], [DOOR_W - 0.06, -DOOR_H / 2 + 0.28 + i * 0.48, 0.05]]), sign * DOOR_W / 2, 0, 0, 0, 0, 0, g);
+                put(cyl(0.035, 0.035, 0.10, 8), sign * (DOOR_W - 0.14), -0.05, 0.10, Math.PI / 2, 0, 0, g);
+                put(tor(0.075, 0.018, 6, 14), sign * (DOOR_W - 0.14), -0.18, 0.09, 0, 0, 0, g);
+                return g;
+            }
+            doorL.add(doorLeaf(1)); doorR.add(doorLeaf(-1));
+            put(doorL, -1.20, BASE_Y + DOOR_H / 2, WZ - 0.10);
+            put(doorR, 1.20, BASE_Y + DOOR_H / 2, WZ - 0.10);
+            put(box(2.70, 0.24, 0.5), 0, OP_DOOR.y1 + 0.12, WZ);
+            for (let i = 0; i < 4; i++) put(cyl(0.075, 0.075, 0.26, 8), -0.98 + i * 0.65, OP_DOOR.y1 + 0.40, WZ + 0.02, Math.PI / 2, 0, 0);
+
+            /* ==========================================================
+             *  9. 柱网 / 斗拱 / 屋顶 / 腰线
+             * ========================================================== */
+            (function structure() {
+                const xs = [-WX, -WX / 2, 0, WX / 2, WX], zs = [-WZ, -WZ / 3, WZ / 3, WZ];
+                for (const x of xs) for (const z of zs) {
+                    if (Math.abs(x) < 0.1 && Math.abs(z) < 0.1) continue;
+                    if (Math.abs(x) < 0.9 && z > 0) continue;
+                    put(cyl(0.18, 0.21, WALL_TOP - BASE_Y, 12), x, BASE_Y + (WALL_TOP - BASE_Y) / 2, z);
+                    put(cyl(0.30, 0.32, 0.12, 12), x, BASE_Y + 0.06, z);
+                    put(cyl(0.24, 0.24, 0.10, 12), x, WALL_TOP - 0.05, z);
+                }
+                for (const z of [WZ, -WZ]) put(box(WX * 2 + 0.4, 0.42, 0.20), 0, WALL_TOP - 0.34, z);
+                for (const x of [WX, -WX]) put(box(0.20, 0.42, WZ * 2 + 0.4), x, WALL_TOP - 0.34, 0);
+                for (const z of [WZ * 0.5, 0, -WZ * 0.5]) put(box(WX * 2 + 0.2, 0.26, 0.18), 0, CEIL2 - 0.13, z);
+                const dougong = (x, y, z, ry) => {
+                    const g = new THREE.Group();
+                    put(box(0.46, 0.14, 0.46), 0, 0.07, 0, 0, 0, 0, g);
+                    put(box(0.30, 0.16, 1.10), 0, 0.24, 0, 0, 0, 0, g);
+                    put(box(0.24, 0.14, 0.24), -0.30, 0.36, 0, 0, 0, 0, g);
+                    put(box(0.24, 0.14, 0.24), 0.30, 0.36, 0, 0, 0, 0, g);
+                    put(box(1.05, 0.15, 0.26), 0, 0.48, 0, 0, 0, 0, g);
+                    put(box(1.55, 0.15, 0.22), 0, 0.62, 0, 0, 0, 0, g);
+                    for (const s of [-1, 1]) put(line([[s * 0.77, 0.62, 0], [s * 0.30, 0.15, 0]]), 0, 0, 0, 0, 0, 0, g);
+                    put(g, x, y, z, 0, ry || 0, 0);
+                };
+                for (const x of [-WX, -WX / 2, 0, WX / 2, WX]) { dougong(x, WALL_TOP, WZ, 0); dougong(x, WALL_TOP, -WZ, Math.PI); }
+                for (const z of [-WZ * 0.6, 0, WZ * 0.6]) { dougong(WX, WALL_TOP, z, -Math.PI / 2); dougong(-WX, WALL_TOP, z, Math.PI / 2); }
+            })();
+
+            function hipRoof(ihx, ihz, ohx, ohz, yIn, yOut, opt) {
+                const o = opt || {};
+                const g = new THREE.Group();
+                const pos = [];
+                const A = [-ihx, yIn, ihz], B = [ihx, yIn, ihz], C = [ihx, yIn, -ihz], D = [-ihx, yIn, -ihz];
+                const a = [-ohx, yOut, ohz], b = [ohx, yOut, ohz], c = [ohx, yOut, -ohz], d = [-ohx, yOut, -ohz];
+                const tri = (p, q, r) => { pos.push(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2]); };
+                tri(a, b, B); tri(a, B, A);
+                tri(d, A, D); tri(d, C, A);
+                tri(c, B, b); tri(c, C, B);
+                tri(a, D, d); tri(a, A, D);
+                const gR = new THREE.BufferGeometry();
+                gR.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                gR.computeVertexNormals();
+                g.add(new THREE.Mesh(gR, FILL));
+                const P = p => [p[0], p[1], p[2]];
+                const addLine = pts => { g.add(new THREE.Line(geo(pts), MAT)); };
+                addLine([P(a), P(b), P(c), P(d), P(a)]);
+                addLine([P(A), P(B), P(C), P(D), P(A)]);
+                addLine([P(a), P(A)]); addLine([P(b), P(B)]); addLine([P(c), P(C)]); addLine([P(d), P(D)]);
+                if (o.ridgeEnds) addLine([[-o.ridgeEnds, RIDGE_Y, 0], [o.ridgeEnds, RIDGE_Y, 0]]);
+                const n = o.ribs || 22;
+                for (let i = 1; i < n; i++) {
+                    const t = i / n;
+                    addLine([[a[0] + (b[0] - a[0]) * t, yOut + 0.04, ohz], [A[0] + (B[0] - A[0]) * t, yIn + 0.04, ihz]]);
+                    addLine([[d[0] + (c[0] - d[0]) * t, yOut + 0.04, -ohz], [D[0] + (C[0] - D[0]) * t, yIn + 0.04, -ihz]]);
+                }
+                for (let i = 1; i < 8; i++) {
+                    const t = i / 8;
+                    addLine([[ohx, yOut + 0.04, ohz - 2 * ohz * t], [ihx, yIn + 0.04, ihz - 2 * ihz * t]]);
+                    addLine([[-ohx, yOut + 0.04, ohz - 2 * ohz * t], [-ihx, yIn + 0.04, ihz - 2 * ihz * t]]);
+                }
+                return g;
+            }
+            const roofGroup = new THREE.Group(); scene.add(roofGroup);
+            (function buildRoof() {
+                roofGroup.add(hipRoof(CAP_W, CAP_D, EAVE_X, EAVE_Z, RIDGE_Y - 0.30, EAVE_Y, { ribs: 24, ridgeEnds: CAP_W }));
+                put(box(CAP_W * 2 + 0.3, 0.26, 0.44), 0, RIDGE_Y - 0.16, 0, 0, 0, 0, roofGroup);
+                put(box(CAP_W * 2 + 0.5, 0.10, 0.60), 0, RIDGE_Y - 0.34, 0, 0, 0, 0, roofGroup);
+                for (const s of [-1, 1]) {
+                    const t = new THREE.Group();
+                    put(box(0.26, 0.90, 0.40), 0, 0.45, 0, 0, 0, 0, t);
+                    put(box(0.32, 0.38, 0.46), 0, 1.00, 0, 0, 0, 0.22 * s, t);
+                    put(cone(0.16, 0.40, 4), 0, 1.30, 0, 0, 0, 0.30 * s, t);
+                    put(t, s * (CAP_W + 0.10), RIDGE_Y - 0.10, 0, 0, 0, 0, roofGroup);
+                }
+                for (const s of [[-EAVE_X, EAVE_Z], [EAVE_X, EAVE_Z], [-EAVE_X, -EAVE_Z], [EAVE_X, -EAVE_Z]])
+                    put(cone(0.13, 0.34, 4), s[0] * 0.995, EAVE_Y + 0.12, s[1] * 0.995, 0, 0, 0, roofGroup);
+                for (let i = -7; i <= 7; i++) {
+                    put(box(0.09, 0.09, 2.2), i * 0.9, EAVE_Y - 0.18, EAVE_Z - 1.05, 0, 0, 0, roofGroup);
+                    put(box(0.09, 0.09, 2.2), i * 0.9, EAVE_Y - 0.18, -(EAVE_Z - 1.05), 0, 0, 0, roofGroup);
+                }
+                for (let i = -9; i <= 9; i++) {
+                    put(box(2.2, 0.09, 0.09), EAVE_X - 1.05, EAVE_Y - 0.18, i * 0.9, 0, 0, 0, roofGroup);
+                    put(box(2.2, 0.09, 0.09), -(EAVE_X - 1.05), EAVE_Y - 0.18, i * 0.9, 0, 0, 0, roofGroup);
+                }
+                for (const z of [EAVE_Z, -EAVE_Z]) put(box(EAVE_X * 2, 0.30, 0.10), 0, EAVE_Y - 0.02, z, 0, 0, 0, roofGroup);
+                for (const x of [EAVE_X, -EAVE_X]) put(box(0.10, 0.30, EAVE_Z * 2), x, EAVE_Y - 0.02, 0, 0, 0, 0, roofGroup);
+            })();
+            /* 腰线：标出二层楼面 */
+            (function waist() {
+                const g = new THREE.Group(); scene.add(g);
+                for (const z of [WZ, -WZ]) {
+                    put(box(WX * 2 + 0.9, 0.20, 0.55), 0, WAIST_Y, z, 0, 0, 0, g);
+                    put(box(WX * 2 + 1.2, 0.10, 0.72), 0, WAIST_Y - 0.17, z, 0, 0, 0, g);
+                }
+                for (const x of [WX, -WX]) {
+                    put(box(0.55, 0.20, WZ * 2 + 0.9), x, WAIST_Y, 0, 0, 0, 0, g);
+                    put(box(0.72, 0.10, WZ * 2 + 1.2), x, WAIST_Y - 0.17, 0, 0, 0, 0, g);
+                }
+            })();
+
+            /* ==========================================================
+             * 10. 二层：完整楼面 + 回廊楼井 + 勾栏 + 楼梯
+             * ========================================================== */
+            const deckGroup = new THREE.Group(); scene.add(deckGroup);
+            const ATRIUM_X2 = 2.40;         // 东跑马廊西缘
+            const ATRIUM_Z1 = 1.40;         // 楼井北缘
+            (function buildDeck() {
+                /* 北半整片楼面 */
+                put(box(WX * 2, DECK_T, WZ + ATRIUM_Z1), 0, DECK - DECK_T / 2, (-WZ + ATRIUM_Z1) / 2, 0, 0, 0, deckGroup);
+                /* 东跑马廊 */
+                put(box(WX - ATRIUM_X2, DECK_T, WZ - ATRIUM_Z1), (ATRIUM_X2 + WX) / 2, DECK - DECK_T / 2, (ATRIUM_Z1 + WZ) / 2, 0, 0, 0, deckGroup);
+                /* 承重枋 */
+                for (const z of [-6.0, -3.8, -1.6, 0.6]) put(box(WX * 2, 0.24, 0.18), 0, CEIL2 - 0.12, z, 0, 0, 0, deckGroup);
+                for (const z of [3.0, 5.2, 7.2]) put(box(WX - ATRIUM_X2, 0.22, 0.16), (ATRIUM_X2 + WX) / 2, CEIL2 - 0.12, z, 0, 0, 0, deckGroup);
+                /* 楼板边（井口枋） */
+                const fascia = (x1, z1, x2, z2) => {
+                    const len = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(x2 - x1, z2 - z1);
+                    const g = new THREE.Group();
+                    put(box(0.13, 0.30, len + 0.13), 0, -0.11, 0, 0, 0, 0, g);
+                    put(box(0.20, 0.08, len + 0.20), 0, -0.29, 0, 0, 0, 0, g);
+                    for (let i = 0; i * 0.72 < len; i++) put(box(0.16, 0.13, 0.09), 0, -0.05, -len / 2 + i * 0.72 + 0.10, 0, 0, 0, g);
+                    put(g, (x1 + x2) / 2, DECK, (z1 + z2) / 2, 0, ang, 0, deckGroup);
+                };
+                fascia(ATRIUM_X2, ATRIUM_Z1, ATRIUM_X2, WZ);
+                fascia(ATRIUM_X2, WZ, WX, WZ);
+                fascia(-WX, ATRIUM_Z1, WX, ATRIUM_Z1);
+                fascia(-WX, ATRIUM_Z1, -WX, WZ);
+                /* 地板木纹 */
+                for (let z = -WZ + 0.4; z < ATRIUM_Z1; z += 0.5) put(line([[-WX, DECK + 0.004, z], [WX, DECK + 0.004, z]]), 0, 0, 0, 0, 0, 0, deckGroup);
+                for (let z = ATRIUM_Z1 + 0.4; z < WZ; z += 0.5) put(line([[ATRIUM_X2, DECK + 0.004, z], [WX, DECK + 0.004, z]]), 0, 0, 0, 0, 0, 0, deckGroup);
+                /* 勾栏 */
+                function rail(x1, z1, x2, z2) {
+                    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+                    if (len < 0.34) return;
+                    const g = new THREE.Group();
+                    put(box(0.12, 0.10, len), 0, 0.94, 0, 0, 0, 0, g);
+                    put(box(0.09, 0.07, len), 0, 0.50, 0, 0, 0, 0, g);
+                    const n = Math.max(2, Math.round(len / 0.78));
+                    for (let i = 0; i <= n; i++) put(box(0.08, 0.98, 0.08), 0, 0.49, (i / n - 0.5) * len, 0, 0, 0, g);
+                    put(tor(0.09, 0.024, 5, 10), 0, 1.08, -len / 2, 0, 0, 0, g);
+                    put(tor(0.09, 0.024, 5, 10), 0, 1.08, len / 2, 0, 0, 0, g);
+                    put(g, (x1 + x2) / 2, DECK, (z1 + z2) / 2, 0, ang, 0, deckGroup);
+                }
+                rail(ATRIUM_X2, ATRIUM_Z1, ATRIUM_X2, WZ);
+                rail(ATRIUM_X2, WZ, WX, WZ);
+                rail(-WX, ATRIUM_Z1, ATRIUM_X2, ATRIUM_Z1);
+                rail(ATRIUM_X2 - 0.06, 3.60, WX, 3.60);      // 楼梯上方防护
+                /* 楼井四角红纱灯笼 */
+                const lMat = new THREE.MeshBasicMaterial({ color: 0xd8452e, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+                labelMats.push(lMat);
+                function lantern(x, y, z) {
+                    const g = new THREE.Group();
+                    put(line([[0, 0, 0], [0, -0.26, 0]]), 0, 0, 0, 0, 0, 0, g);
+                    const b = edge(faceted(new THREE.SphereGeometry(0.16, 10, 8)));
+                    b.children[0].material = lMat; b.scale.set(1, 0.86, 1);
+                    put(b, 0, -0.40, 0, 0, 0, 0, g);
+                    put(cyl(0.05, 0.05, 0.08, 8), 0, -0.27, 0, 0, 0, 0, g);
+                    put(cyl(0.042, 0.042, 0.06, 8), 0, -0.55, 0, 0, 0, 0, g);
+                    for (let i = 0; i < 5; i++) {
+                        const a = i / 5 * Math.PI * 2;
+                        put(line([[Math.cos(a) * 0.045, -0.57, Math.sin(a) * 0.045], [Math.cos(a) * 0.065, -0.72, Math.sin(a) * 0.065]]), 0, 0, 0, 0, 0, 0, g);
+                    }
+                    put(g, x, y, z, 0, 0, 0, deckGroup);
+                }
+                lantern(1.10, 5.85, 2.20); lantern(3.30, 5.85, 2.20);
+                lantern(1.10, 5.85, 5.20); lantern(3.30, 5.85, 5.20);
+            })();
+
+            /* 楼梯：贴东墙自南向北登楼 */
+            const STAIR_N = 20, STAIR_RISE = DECK / STAIR_N, STAIR_RUN = 0.295;
+            const STAIR_X1 = 2.60, STAIR_X2 = WX;
+            const STAIR_Z0 = 1.60;                      // 最高一级中心 z
+            (function buildStair() {
+                const g = new THREE.Group();
+                const xc = (STAIR_X1 + STAIR_X2) / 2, w = STAIR_X2 - STAIR_X1;
+                for (let i = 0; i < STAIR_N; i++) {
+                    const yTop = (STAIR_N - i) * STAIR_RISE;
+                    const zc = STAIR_Z0 + i * STAIR_RUN;
+                    put(box(w, yTop, STAIR_RUN), xc, yTop / 2, zc, 0, 0, 0, g);
+                    if (i % 2 === 0) put(box(0.10, 0.80, 0.10), STAIR_X1 + 0.05, yTop + 0.40, zc, 0, 0, 0, g);
+                }
+                logBetween([STAIR_X1 + 0.05, STAIR_RISE * (STAIR_N - 1) + 0.78, STAIR_Z0],
+                    [STAIR_X1 + 0.05, STAIR_RISE + 0.78, STAIR_Z0 + (STAIR_N - 1) * STAIR_RUN], 0.055, g, 8);
+                put(box(0.10, 0.16, STAIR_N * STAIR_RUN + 0.5), STAIR_X1 + 0.02, DECK * 0.55, STAIR_Z0 + (STAIR_N - 1) * STAIR_RUN / 2, 0, 0, 0, g);
+                scene.add(g);
+            })();
+
+            /* ==========================================================
+             * 11. 陈设零件（兵器 / 马 / 甲 / 钟鼓）
+             * ========================================================== */
+            function spearHead(len, wide, leaf) {
+                const g = new THREE.Group();
+                const prof = leaf === 'short'
+                    ? [[0, 0], [wide * 0.5, len * 0.16], [wide, len * 0.42], [wide * 0.62, len * 0.80], [0, len]]
+                    : [[0, 0], [wide * 0.42, len * 0.18], [wide * 0.86, len * 0.46], [wide * 0.72, len * 0.74], [wide * 0.22, len * 0.94], [0, len]];
+                for (const s of [-1, 1]) {
+                    const shape = new THREE.Shape();
+                    shape.moveTo(0, prof[0][1]);
+                    prof.forEach(p => shape.lineTo(s * p[0], p[1]));
+                    shape.lineTo(0, prof[prof.length - 1][1]);
+                    const gg = new THREE.ExtrudeGeometry(shape, { depth: wide * 0.26, bevelEnabled: false });
+                    gg.translate(0, 0, -wide * 0.13);
+                    g.add(new THREE.Mesh(gg, LITMAT(C_STEEL)));
+                    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                }
+                put(line([[0, 0, 0], [0, len, 0]]), 0, 0, 0, 0, 0, 0, g);
+                if (leaf === 'fork') {
+                    for (const s of [-1, 1]) {
+                        const f = new THREE.Group();
+                        const gg = new THREE.ConeGeometry(wide * 0.38, len * 0.72, 8);
+                        f.add(new THREE.Mesh(gg, LITMAT(C_STEEL)));
+                        f.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                        put(f, s * wide * 0.62, len * 0.30, 0, 0, 0, s * 0.28, g);
+                    }
+                }
+                return g;
+            }
+            function polearm(o) {
+                const g = new THREE.Group();
+                const H = o.h, r = o.r || 0.026;
+                put(cyl(r * 0.92, r, H, 10), 0, H / 2, 0, 0, 0, 0, g);
+                for (let i = 0; i < Math.floor(H / 0.30); i++) put(tor(r * 0.98, 0.006, 4, 10), 0, 0.24 + i * 0.30, 0, Math.PI / 2, 0, 0, g);
+                if (o.collar) put(cyl(r * 1.5, r * 1.5, 0.08, 10), 0, H + 0.02, 0, 0, 0, 0, g);
+                put(spearHead(o.headLen || 0.32, o.headWide || 0.10, o.leaf), 0, H + 0.06, 0, 0, 0, 0, g);
+                if (o.tassel) {
+                    const t = new THREE.Group();
+                    const s = edge(faceted(new THREE.SphereGeometry(0.042, 8, 6)));
+                    s.children[0].material = LITMAT(o.tassel);
+                    put(s, 0, 0, 0, 0, 0, 0, t);
+                    for (let i = 0; i < 8; i++) {
+                        const a = i / 8 * Math.PI * 2;
+                        put(line([[Math.cos(a) * 0.038, 0, Math.sin(a) * 0.038], [Math.cos(a) * 0.07, -0.18, Math.sin(a) * 0.07], [Math.cos(a) * 0.055, -0.28, Math.sin(a) * 0.055]]), 0, 0, 0, 0, 0, 0, t);
+                    }
+                    put(t, 0, H - 0.02, 0, 0, 0, 0, g);
+                }
+                if (o.butt !== false) {
+                    put(cyl(r * 1.55, r * 1.15, 0.13, 10), 0, 0.065, 0, 0, 0, 0, g);
+                    put(cone(r, 0.09, 10), 0, -0.04, 0, Math.PI, 0, 0, g);
+                }
+                return g;
+            }
+            function blade(o) {
+                const g = new THREE.Group();
+                const L = o.len, W = o.wide || 0.07, T = o.thick || 0.016, curve = o.curve || 0;
+                const shape = new THREE.Shape();
+                shape.moveTo(0, 0);
+                for (let i = 1; i <= 8; i++) { const t = i / 8; shape.lineTo(W * (1 - Math.pow(t, 2.2) * 0.72) + curve * t * t, L * t); }
+                for (let i = 8; i >= 0; i--) { const t = i / 8; shape.lineTo(-W * (1 - Math.pow(t, 2.2) * 0.72) - W * 0.16 + curve * t * t, L * t); }
+                shape.closePath();
+                const gg = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false });
+                gg.translate(0, 0, -T / 2); gg.rotateX(-Math.PI / 2);
+                g.add(new THREE.Mesh(gg, LITMAT(o.mat || C_STEEL)));
+                g.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                put(line([[0, 0.03, T * 0.55], [0, L * 0.92, T * 0.55]]), 0, 0, 0, 0, 0, 0, g);
+                if (o.guard !== false) put(box(W * 2.6, 0.10, 0.09), 0, 0.02, 0, 0, 0, 0, g);
+                put(cyl(0.024, 0.026, o.grip || 0.22, 8), 0, -(o.grip || 0.22) / 2 - 0.03, 0, 0, 0, 0, g);
+                if (o.pommel) put(edge(faceted(new THREE.SphereGeometry(0.032, 8, 6))), 0, -(o.grip || 0.22) - 0.06, 0, 0, 0, 0, g);
+                if (o.tassel) for (let i = 0; i < 6; i++) {
+                    const a = i / 6 * Math.PI * 2;
+                    put(line([[Math.cos(a) * 0.03, -0.05, Math.sin(a) * 0.03], [Math.cos(a) * 0.05, -0.20, Math.sin(a) * 0.05]]), 0, 0, 0, 0, 0, 0, g);
+                }
+                return g;
+            }
+            function bow(o) {
+                const g = new THREE.Group();
+                const R = o.r || 0.60, th = o.th || 0.028;
+                const pts = [];
+                for (let i = 0; i <= 14; i++) { const t = i / 14, a = -1.15 + t * 2.30; pts.push(V(Math.sin(a) * R, Math.cos(a) * R * 0.98, 0)); }
+                const cur = new THREE.CatmullRomCurve3(pts);
+                g.add(new THREE.Mesh(new THREE.TubeGeometry(cur, 18, th, 5, false), FILL));
+                g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.TubeGeometry(cur, 18, th, 5, false), 25), MAT));
+                const s = pts[0], e = pts[pts.length - 1];
+                put(line([[s.x, s.y, 0], [0, -0.02, 0], [e.x, e.y, 0]]), 0, 0, 0, 0, 0, 0, g);
+                put(cyl(th * 1.5, th * 1.5, 0.24, 8), 0, -0.13, 0, 0, 0, 0, g);
+                return g;
+            }
+            function crossbow() {
+                const g = new THREE.Group();
+                const stock = new THREE.Group();
+                put(box(0.09, 0.05, 0.82), 0, 0, 0, 0, 0, 0, stock);
+                put(box(0.13, 0.05, 0.25), 0, 0.005, -0.42, 0, 0, 0, stock);
+                put(box(0.02, 0.10, 0.02), 0, 0.08, -0.19, 0, 0, 0, stock);
+                put(box(0.02, 0.08, 0.04), 0, -0.06, -0.25, 0.3, 0, 0, stock);
+                g.add(stock);
+                put(bow({ r: 0.38, th: 0.022 }), 0, 0.02, 0.28, 0, Math.PI / 2, 0, g);
+                put(line([[0, 0.02, 0.28], [0, 0.02, 0.02]]), 0, 0, 0, 0, 0, 0, g);
+                return g;
+            }
+            /* 兵器架：alongZ=true 时架体沿 Z 轴摆放（靠东西墙用） */
+            function weaponRack(len, h, legs, alongZ) {
+                const g = new THREE.Group();
+                const L = alongZ ? len : 1, D = alongZ ? 1 : len;
+                put(box(alongZ ? 0.14 : len, 0.10, alongZ ? len : 0.14), 0, h, 0, 0, 0, 0, g);
+                put(box(alongZ ? 0.12 : len, 0.08, alongZ ? len : 0.12), 0, h * 0.42, 0, 0, 0, 0, g);
+                const n = legs === undefined ? 3 : legs;
+                for (let i = 0; i < n; i++) {
+                    const at = -len / 2 + 0.10 + (i / Math.max(1, n - 1)) * (len - 0.20);
+                    put(box(0.11, h, 0.13), alongZ ? 0 : at, h / 2, alongZ ? at : 0, 0, 0, 0, g);
+                    put(box(0.34, 0.08, 0.42), alongZ ? 0 : at, 0.04, alongZ ? at : 0, 0, 0, 0, g);
+                }
+                return g;
+            }
+
+            /* 战马小模型 */
+            const horseRigs = [];
+            function buildHorse(o) {
+                const g = new THREE.Group();
+                const S = o.scale || 1.0;
+                const bodyMat = LITMAT(o.mat), cloth = LITMAT(o.cloth || C_ZHU);
+                function me(gg, m, parent, x, y, z, rx, ry, rz, sc) {
+                    const grp = new THREE.Group();
+                    grp.add(new THREE.Mesh(gg, m));
+                    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg, 22), MAT));
+                    put(grp, x || 0, y || 0, z || 0, rx, ry, rz, parent);
+                    if (sc) grp.scale.setScalar(sc);
+                    return grp;
+                }
+                const prof = [
+                    [0.00, 0.30], [0.12, 0.36], [0.30, 0.42], [0.55, 0.44], [0.80, 0.42],
+                    [1.00, 0.36], [1.15, 0.28], [1.28, 0.26], [1.34, 0.30], [1.36, 0.20],
+                    [1.34, 0.10], [1.20, 0.04], [0.90, 0.02], [0.55, 0.02], [0.26, 0.05], [0.10, 0.12], [0.00, 0.20]
+                ];
+                const bg = faceted(new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[1] * 0.62, p[0] * 1.02)), 14));
+                bg.rotateZ(-Math.PI / 2);
+                me(bg, bodyMat, g, 0, 0.86 * S, 0, 0, 0, 0, S);
+                /* 颈 */
+                const neck = new THREE.Group();
+                me(faceted(new THREE.CylinderGeometry(0.13, 0.20, 0.60, 10)), bodyMat, neck, 0, 0.29, 0);
+                neck.position.set(0.52 * S, 1.02 * S, 0); neck.rotation.z = -0.62; g.add(neck);
+                /* 头 */
+                const head = new THREE.Group();
+                const hg = faceted(new THREE.BoxGeometry(0.38, 0.19, 0.16));
+                const pa = hg.attributes.position;
+                for (let i = 0; i < pa.count; i++) {
+                    const x = pa.getX(i), k = x > 0.1 ? 0.62 : 1.0;
+                    pa.setY(i, pa.getY(i) * k); pa.setZ(i, pa.getZ(i) * (x > 0.1 ? 0.66 : 1.0));
+                }
+                hg.computeVertexNormals();
+                me(hg, bodyMat, head, 0.13, 0, 0, 0, 0, 0.14);
+                put(cone(0.033, 0.10, 5), -0.06, 0.10, 0.05, 0, 0, 0, head);
+                put(cone(0.033, 0.10, 5), -0.06, 0.10, -0.05, 0, 0, 0, head);
+                head.position.set(0.72 * S, 1.42 * S, 0); head.rotation.z = 0.30; g.add(head);
+                /* 鬃 */
+                for (let i = 0; i < 9; i++) {
+                    const t = i / 8, bx = (0.42 + t * 0.34) * S, by = (1.14 + t * 0.40) * S;
+                    put(line([[bx, by, 0], [bx - 0.02 * S, by + 0.12 * S, 0.015 * S]]), 0, 0, 0, 0, 0, 0, g);
+                    put(line([[bx, by, 0], [bx - 0.02 * S, by + 0.12 * S, -0.015 * S]]), 0, 0, 0, 0, 0, 0, g);
+                }
+                /* 腿 */
+                const legs = [];
+                [[0.42, 0.23], [0.42, -0.23], [-0.40, 0.23], [-0.40, -0.23]].forEach((p, i) => {
+                    const leg = new THREE.Group();
+                    put(cyl(0.072, 0.060, 0.40, 8), 0, -0.20, 0, 0, 0, 0, leg);
+                    put(cyl(0.046, 0.038, 0.30, 8), 0, -0.53, 0, 0, 0, 0, leg);
+                    put(edge(new THREE.CylinderGeometry(0.056, 0.060, 0.08, 8), 1, MAT), 0, -0.71, 0, 0, 0, 0, leg);
+                    leg.children[leg.children.length - 1].children[0].material = LITMAT(0x3a3630);
+                    put(leg, p[0] * S, 0.90 * S, p[1] * S, 0, 0, 0, g);
+                    legs.push(leg);
+                });
+                /* 尾 */
+                const tail = new THREE.Group();
+                put(cyl(0.042, 0.056, 0.42, 8), 0, -0.19, 0, 0, 0, 0, tail);
+                put(cyl(0.028, 0.042, 0.34, 8), 0, -0.55, 0, 0, 0, 0, tail);
+                put(tail, -0.62 * S, 1.14 * S, 0, 0, 0, 0.22, g);
+                /* 鞍 */
+                const sad = new THREE.Group();
+                put(box(0.58, 0.10, 0.44), 0, 0, 0, 0, 0, 0, sad);
+                put(box(0.10, 0.19, 0.40), 0.27, 0.10, 0, 0, 0, -0.16, sad);
+                put(box(0.10, 0.15, 0.38), -0.25, 0.08, 0, 0, 0, 0.20, sad);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.44), cloth), 0.02, -0.19, 0.225, 0, 0, 0, sad);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.44), cloth), 0.02, -0.19, -0.225, 0, 0, 0, sad);
+                for (const s of [1, -1]) {
+                    put(line([[0.06, -0.02, s * 0.21], [0.06, -0.32, s * 0.25]]), 0, 0, 0, 0, 0, 0, sad);
+                    put(tor(0.082, 0.014, 4, 10), 0.06, -0.38, s * 0.26, 0, 0, 0, sad);
+                }
+                sad.position.set(0.06 * S, 1.32 * S, 0); g.add(sad);
+                /* 辔 */
+                put(line([[0.70, 1.44, 0.09], [0.56, 1.28, 0.16], [0.44, 1.20, 0.20]]), 0, 0, 0, 0, 0, 0, g);
+                put(line([[0.70, 1.44, -0.09], [0.56, 1.28, -0.16], [0.44, 1.20, -0.20]]), 0, 0, 0, 0, 0, 0, g);
+                put(line([[0.44, 1.20, 0.20], [0.20, 1.14, 0.24], [0.02, 1.18, 0.24]]), 0, 0, 0, 0, 0, 0, g);
+                put(line([[0.44, 1.20, -0.20], [0.20, 1.14, -0.24], [0.02, 1.18, -0.24]]), 0, 0, 0, 0, 0, 0, g);
+                /* 具装 */
+                if (o.armor) {
+                    const am = LITMAT(C_IRON_D);
+                    const face = new THREE.Group();
+                    const fg = faceted(new THREE.BoxGeometry(0.28, 0.21, 0.17));
+                    face.add(new THREE.Mesh(fg, am)); face.add(new THREE.LineSegments(new THREE.EdgesGeometry(fg), MAT));
+                    put(line([[-0.13, 0.04, 0.085], [0.11, 0.04, 0.085]]), 0, 0, 0, 0, 0, 0, face);
+                    face.position.set(0.19, 0.02, 0); face.rotation.z = 0.28; head.add(face);
+                    const chest = new THREE.Group();
+                    const cg = faceted(new THREE.BoxGeometry(0.15, 0.42, 0.42));
+                    chest.add(new THREE.Mesh(cg, am)); chest.add(new THREE.LineSegments(new THREE.EdgesGeometry(cg), MAT));
+                    chest.position.set(0.60, 0.88, 0); chest.rotation.z = -0.10; g.add(chest);
+                    for (const s of [1, -1]) {
+                        const side = new THREE.Group();
+                        const sg = faceted(new THREE.BoxGeometry(0.90, 0.22, 0.08));
+                        side.add(new THREE.Mesh(sg, am));
+                        for (let i = 0; i < 5; i++) put(line([[-0.40 + i * 0.20, -0.11, s * 0.045], [-0.40 + i * 0.20, 0.11, s * 0.045]]), 0, 0, 0, 0, 0, 0, side);
+                        side.position.set(-0.06, 1.14, s * 0.26); side.rotation.x = s * 0.10; g.add(side);
+                    }
+                    const js = new THREE.Group();
+                    put(cyl(0.02, 0.02, 0.38, 6), 0, 0.19, 0, 0, 0, 0, js);
+                    put(edge(faceted(new THREE.SphereGeometry(0.095, 8, 6))), 0, 0.44, 0, 0, 0, 0, js);
+                    for (let i = 0; i < 6; i++) {
+                        const a = i / 6 * Math.PI * 2;
+                        put(line([[0, 0.48, 0], [Math.cos(a) * 0.19, 0.60, Math.sin(a) * 0.19]]), 0, 0, 0, 0, 0, 0, js);
+                    }
+                    js.position.set(-0.24, 1.40, 0); g.add(js);
+                }
+                if (o.pack) {
+                    for (const s of [1, -1]) {
+                        const pk = new THREE.Group();
+                        put(box(0.32, 0.32, 0.21), 0, 0, 0, 0, 0, 0, pk);
+                        pk.position.set(-0.20, 1.20, s * 0.25); g.add(pk);
+                    }
+                    put(cyl(0.05, 0.05, 0.48, 8), 0.32, 1.32, 0, 0, 0, Math.PI / 2, g);
+                }
+                g.userData = { legs, head, tail, armor: !!o.armor };
+                return g;
+            }
+
+            /* 甲胄 */
+            const ARMOR_COLORS = [
+                { n: '明光甲', mat: C_IRON, cloth: 0x8c2a22, kind: 'minguang', d: '铁片抛光如镜，胸前双圆护心镜，唐军主力铠甲。' },
+                { n: '细鳞甲', mat: C_IRON_D, cloth: 0x6d7f92, d: '甲片细密如鳞，层层叠压，轻便而周密。' },
+                { n: '山文甲', mat: C_IRON, cloth: 0x5d7a54, d: '甲片作"山"字形互扣，不用丝线，为唐甲名品。' },
+                { n: '锁子甲', mat: C_IRON_D, cloth: 0x8a6a44, d: '铁环相扣如网，自西域传入，贴身而柔韧。' },
+                { n: '皮甲', mat: C_LEATHER, cloth: 0xa9663f, d: '牛皮髹漆，轻于铁甲，多配轻骑与弩手。' }
+            ];
+            function buildArmor(o) {
+                const g = new THREE.Group();
+                const mat = LITMAT(o.mat || C_IRON), cloth = LITMAT(o.cloth || C_ZHU);
+                put(cyl(0.34, 0.40, 0.12, 12), 0, 0.06, 0);
+                put(box(0.15, 1.05, 0.15), 0, 0.60, 0, 0, 0, 0, g);
+                const top = 1.12;
+                const torso = new THREE.Group();
+                const tg = faceted(new THREE.CylinderGeometry(0.29, 0.33, 0.84, 12, 1, true));
+                torso.add(new THREE.Mesh(tg, o.kind === 'minguang' ? mat : cloth));
+                torso.add(new THREE.LineSegments(new THREE.EdgesGeometry(tg, 22), MAT));
+                for (let r = 0; r < 5; r++) put(tor(0.295 + (0.33 - 0.29) * (r / 5), 0.010, 4, 18), 0, -0.33 + r * 0.17, 0, Math.PI / 2, 0, 0, torso);
+                put(line([[-0.10, -0.42, 0.29], [-0.10, 0.42, 0.29]]), 0, 0, 0, 0, 0, 0, torso);
+                if (o.kind === 'minguang') {
+                    for (const s of [-1, 1]) put(edge(faceted(new THREE.SphereGeometry(0.072, 10, 8))), s * 0.23, 0.18, 0.25, 0, 0, 0, torso);
+                    put(edge(faceted(new THREE.SphereGeometry(0.072, 10, 8))), 0, -0.10, 0.30, 0, 0, 0, torso);
+                }
+                torso.position.set(0, top + 0.29, 0); g.add(torso);
+                for (const s of [-1, 1]) {
+                    const p = new THREE.Group();
+                    const pg = faceted(new THREE.BoxGeometry(0.21, 0.19, 0.33));
+                    p.add(new THREE.Mesh(pg, mat)); p.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), MAT));
+                    p.position.set(s * 0.35, top + 0.56, 0); p.rotation.z = s * 0.22; g.add(p);
+                    const a = new THREE.Group();
+                    put(cyl(0.072, 0.062, 0.32, 8), 0, -0.16, 0, 0, 0, 0, a);
+                    put(tor(0.075, 0.010, 4, 12), 0, -0.02, 0, Math.PI / 2, 0, 0, a);
+                    a.position.set(s * 0.39, top + 0.35, 0.02); g.add(a);
+                }
+                const skirt = new THREE.Group();
+                const sg = faceted(new THREE.CylinderGeometry(0.35, 0.44, 0.42, 12, 1, true));
+                skirt.add(new THREE.Mesh(sg, cloth));
+                skirt.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg, 22), MAT));
+                for (let r = 0; r < 3; r++) put(tor(0.35 + 0.09 * (r / 3), 0.010, 4, 18), 0, -0.15 + r * 0.14, 0, Math.PI / 2, 0, 0, skirt);
+                skirt.position.set(0, top - 0.15, 0); g.add(skirt);
+                put(box(0.19, 0.25, 0.06), 0, top - 0.05, 0.29);
+                const helm = new THREE.Group();
+                const hg = faceted(new THREE.SphereGeometry(0.15, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58));
+                helm.add(new THREE.Mesh(hg, mat)); helm.add(new THREE.LineSegments(new THREE.EdgesGeometry(hg, 22), MAT));
+                put(tor(0.15, 0.013, 5, 18), 0, 0.0, 0, Math.PI / 2, 0, 0, helm);
+                const dp = faceted(new THREE.CylinderGeometry(0.155, 0.195, 0.19, 12, 1, true));
+                const dpm = new THREE.Mesh(dp, cloth);
+                dpm.position.set(0, -0.10, 0); helm.add(dpm);
+                const dpe = new THREE.LineSegments(new THREE.EdgesGeometry(dp, 22), MAT);
+                dpe.position.set(0, -0.10, 0); helm.add(dpe);
+                put(cyl(0.034, 0.048, 0.07, 8), 0, 0.13, 0, 0, 0, 0, helm);
+                put(edge(faceted(new THREE.SphereGeometry(0.034, 8, 6))), 0, 0.19, 0, 0, 0, 0, helm);
+                const ts = faceted(new THREE.SphereGeometry(0.052, 8, 6));
+                const th = new THREE.Group(); th.add(new THREE.Mesh(ts, LITMAT(0x9e2b25)));
+                put(th, 0, 0.23, 0, 0, 0, 0, helm);
+                for (let i = 0; i < 8; i++) {
+                    const a = i / 8 * Math.PI * 2;
+                    put(line([[Math.cos(a) * 0.048, 0.23, Math.sin(a) * 0.048], [Math.cos(a) * 0.13, 0.38, Math.sin(a) * 0.13]]), 0, 0, 0, 0, 0, 0, helm);
+                }
+                helm.position.set(0, top + 0.90, 0); g.add(helm);
+                const neck = new THREE.Group();
+                const ng = faceted(new THREE.CylinderGeometry(0.10, 0.19, 0.22, 10, 1, true));
+                neck.add(new THREE.Mesh(ng, mat)); neck.add(new THREE.LineSegments(new THREE.EdgesGeometry(ng, 22), MAT));
+                neck.position.set(0, top + 0.76, 0); g.add(neck);
+                put(polearm({ h: 1.90, headLen: 0.27, headWide: 0.095, tassel: 0x9e2b25 }), 0.43, 0.02, -0.06, 0, 0, -0.16, g);
+                return g;
+            }
+
+            /* ==========================================================
+             * 12. 展区
+             * ========================================================== */
+            const hotMeshes = [];
+            const HITMAT = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+            function exhibit(root, title, desc, opt) {
+                const o = opt || {};
+                root.userData.exhib = { title, desc, kind: o.kind || 'view', payload: o.payload, era: o.era || '唐代', category: o.category || '兵器陈列', material: o.material || '', dimensions: o.dimensions || '' };
+                if (o.hit !== false) {
+                    const b = new THREE.Box3().setFromObject(root);
+                    const size = b.getSize(new THREE.Vector3()), ctr = b.getCenter(new THREE.Vector3());
+                    const hit = new THREE.Mesh(new THREE.BoxGeometry(
+                        Math.max(size.x, 0.5) * (o.pad || 1.0), Math.max(size.y, 0.5) * (o.pad || 1.0), Math.max(size.z, 0.5) * (o.pad || 1.0)), HITMAT);
+                    hit.position.copy(ctr);
+                    hit.userData.exhib = root.userData.exhib; hit.userData.exhibRoot = root;
+                    scene.add(hit); hotMeshes.push(hit);
+                }
+                return root;
+            }
+
+            /* ---- 一层 · 北壁：矛槊林立 ---- */
+            (function zoneSpear() {
+                const g = new THREE.Group(); scene.add(g);
+                const RZ = -WZ + 1.30;
+                put(weaponRack(7.4, 0.90, 4), 0, BASE_Y, RZ, 0, 0, 0, g);
+                const LIST = [
+                    { n: '马槊', h: 3.10, hl: 0.40, hw: 0.12, t: 0x9e2b25, x: -2.75, d: '长一丈八尺，骑兵冲阵之器。槊头两刃，柘木为杆。' },
+                    { n: '漆枪', h: 2.85, hl: 0.30, hw: 0.10, t: 0x9e2b25, x: -1.65, d: '唐代四枪之一，木杆漆面，步骑通用。' },
+                    { n: '白干枪', h: 2.80, hl: 0.29, hw: 0.095, t: 0xd8b45a, x: -0.55, d: '《唐六典》所载，白蜡杆为柄，坚韧不折。' },
+                    { n: '朴头枪', h: 2.75, hl: 0.28, hw: 0.12, t: 0x49708f, x: 0.55, d: '枪头朴厚，破甲有力，多见于府兵宿卫。' },
+                    { n: '步矛', h: 2.62, hl: 0.32, hw: 0.105, t: 0x9e2b25, x: 1.65, d: '长柄直刃，步卒结阵以拒骑，谓之"矛林"。' },
+                    { n: '门戟', h: 2.50, hl: 0.32, hw: 0.12, leaf: 'crescent', t: 0x9e2b25, x: 2.75, d: '枝刃旁出，唐代三品以上门前列戟，以示品秩。' }
+                ];
+                LIST.forEach(s => {
+                    const grp = new THREE.Group();
+                    grp.add(polearm({ h: s.h, headLen: s.hl, headWide: s.hw, leaf: s.leaf, tassel: s.t }));
+                    grp.rotation.x = 0.07;
+                    put(grp, s.x, BASE_Y, RZ + 0.06, 0, 0, 0, g);
+                    put(cyl(0.03, 0.03, 0.13, 6), s.x, BASE_Y + 0.90, RZ - 0.02, Math.PI / 2, 0, 0, g);
+                    plaque(s.x, RZ + 0.60, [s.n], { w: 0.46, h: 0.19, ts: 46, ss: 22, ribbon: '#a8312a' });
+                    exhibit(grp, s.n, s.d, { kind: 'take', payload: { type: 'spear', h: s.h } });
+                });
+                wallText(0, BASE_Y + 2.55, RZ - 0.80, 0, ['矛 槊 林 立'], 3.0, 0.62, { ts: 78, ribbon: '#a8312a', w: 768, h: 200 });
+            })();
+
+            /* ---- 一层 · 西壁：盾阵森然 ---- */
+            (function zoneShield() {
+                const g = new THREE.Group(); scene.add(g);
+                function stand() {
+                    const s = new THREE.Group();
+                    put(box(0.10, 1.10, 0.10), -0.28, 0.55, 0, 0, 0, 0, s);
+                    put(box(0.10, 1.10, 0.10), 0.28, 0.55, 0, 0, 0, 0, s);
+                    put(box(0.74, 0.09, 0.12), 0, 1.07, 0, 0, 0, 0, s);
+                    put(box(0.74, 0.08, 0.12), 0, 0.40, 0, 0, 0, 0, s);
+                    put(box(0.78, 0.08, 0.50), 0, 0.04, 0, 0, 0, 0, s);
+                    return s;
+                }
+                const SH = [
+                    {
+                        n: '步兵旁牌', d: '长身木盾，外蒙牛皮，内设横木把手，结阵时层层相叠。', build: () => {
+                            const s = new THREE.Group();
+                            const shape = new THREE.Shape();
+                            shape.moveTo(-0.42, -0.60); shape.lineTo(0.42, -0.60); shape.lineTo(0.42, 0.48);
+                            shape.lineTo(0, 0.72); shape.lineTo(-0.42, 0.48); shape.closePath();
+                            const gg = new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: false });
+                            gg.translate(0, 0, -0.03);
+                            s.add(new THREE.Mesh(gg, LITMAT(C_MU_D)));
+                            s.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                            put(edge(faceted(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 10))), 0, 0.02, 0.05, Math.PI / 2, 0, 0, s);
+                            put(tor(0.16, 0.012, 5, 14), 0, 0.02, 0.05, 0, 0, 0, s);
+                            for (let i = 0; i < 10; i++) {
+                                const a = i / 10 * Math.PI * 2;
+                                put(edge(faceted(new THREE.SphereGeometry(0.014, 6, 5))), Math.cos(a) * 0.31, Math.sin(a) * 0.31 + 0.02, 0.04, 0, 0, 0, s);
+                            }
+                            return s;
+                        }
+                    },
+                    {
+                        n: '骑兵旁牌', d: '狭而长，骑者持以蔽身，形制轻便，便于马上挥舞。', build: () => {
+                            const s = new THREE.Group();
+                            const shape = new THREE.Shape();
+                            shape.moveTo(-0.29, -0.70); shape.lineTo(0.29, -0.70); shape.lineTo(0.29, 0.40);
+                            shape.lineTo(0, 0.76); shape.lineTo(-0.29, 0.40); shape.closePath();
+                            const gg = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+                            gg.translate(0, 0, -0.025);
+                            s.add(new THREE.Mesh(gg, LITMAT(C_LEATHER)));
+                            s.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                            for (let i = 0; i < 4; i++) put(line([[-0.27, -0.48 + i * 0.33, 0.032], [0.27, -0.48 + i * 0.33, 0.032]]), 0, 0, 0, 0, 0, 0, s);
+                            return s;
+                        }
+                    },
+                    {
+                        n: '藤牌', d: '藤条编成，轻而韧，中心铜镜可反光炫目。', build: () => {
+                            const s = new THREE.Group();
+                            const gg = new THREE.SphereGeometry(0.42, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52);
+                            const m = new THREE.Mesh(gg, LITMAT(C_LEATHER));
+                            m.rotation.x = -Math.PI / 2; m.position.z = 0.10;
+                            s.add(m); s.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg, 25), MAT));
+                            for (let r = 1; r <= 3; r++) put(tor(0.42 * r / 3.6, 0.008, 5, 22), 0, -0.42 * (1 - r / 3.6) + 0.05, 0.11, 0, 0, 0, s);
+                            put(edge(faceted(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 12))), 0, 0.05, 0.14, Math.PI / 2, 0, 0, s);
+                            return s;
+                        }
+                    },
+                    {
+                        n: '铜兽面盾', d: '仪卫之盾，面铸兽首，鎏金错银，非战阵所用而彰威仪。', build: () => {
+                            const s = new THREE.Group();
+                            const gg = new THREE.SphereGeometry(0.38, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
+                            const m = new THREE.Mesh(gg, LITMAT(C_GOLD));
+                            m.rotation.x = -Math.PI / 2; m.position.z = 0.06; m.scale.set(1, 1, 0.34);
+                            s.add(m); s.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg, 25), MAT));
+                            for (const sx of [-0.14, 0.14]) {
+                                put(edge(faceted(new THREE.SphereGeometry(0.07, 8, 6))), sx, 0.06, 0.12, 0, 0, 0, s);
+                                put(tor(0.095, 0.012, 5, 12), sx, 0.06, 0.12, 0, 0, 0, s);
+                            }
+                            put(edge(faceted(new THREE.ConeGeometry(0.065, 0.13, 6))), 0, -0.08, 0.12, Math.PI, 0, 0, s);
+                            return s;
+                        }
+                    }
+                ];
+                const WALL_X = -WX + 0.72;
+                SH.forEach((sh, i) => {
+                    const z = -3.21 + i * 2.14;
+                    const grp = new THREE.Group();
+                    put(stand(), 0, BASE_Y, 0, 0, 0, 0, grp);
+                    put(sh.build(), 0, BASE_Y + 0.70, 0.03, 0, 0, 0, grp);
+                    put(grp, WALL_X, 0, z, 0, Math.PI / 2, 0, g);
+                    plaque(WALL_X + 0.92, z, [sh.n], { w: 0.54, h: 0.20, ts: 42, ss: 22, ribbon: '#8c2a22' });
+                    exhibit(grp, sh.n, sh.d, { kind: 'take', payload: { type: 'shield' } });
+                });
+                wallText(WALL_X - 0.42, BASE_Y + 2.55, -0.8, Math.PI / 2, ['盾 阵 森 然'], 3.2, 0.66, { ts: 78, ribbon: '#8c2a22', w: 768, h: 200 });
+            })();
+
+            /* ---- 一层 · 中庭：唐刀与百兵精品廊 ---- */
+            (function zoneWeaponHall() {
+                const g = new THREE.Group(); scene.add(g);
+                const POS = [[-2.55, -1.10], [-0.85, -1.10], [0.85, -1.10], [2.45, -1.10], [-1.65, -3.45], [0.15, -3.45], [1.95, -3.45]];
+                const ITEMS = [
+                    { n: '横刀', kind: 'blade', len: 1.05, wide: 0.068, curve: 0.012, grip: 0.24, mat: C_STEEL, ribbon: '#33302e', d: '唐军常佩之刀，直刃窄身，便于马上拔击。环首与装具以铜铁、金银错饰。' },
+                    { n: '仪刀', kind: 'blade', len: 1.16, wide: 0.060, curve: 0.035, grip: 0.26, mat: C_GOLD, ribbon: '#c9a227', d: '仪卫卤簿所用，刀身修长，装具华美，用以彰显礼制与军威。' },
+                    { n: '陌刀', kind: 'polearm', h: 1.62, headLen: 0.34, headWide: 0.14, leaf: 'short', tassel: C_REDLAC, ribbon: '#8c2a22', d: '长柄大刀之刃，重而有势，适合步军结阵迎击骑兵。' },
+                    { n: '环首刀', kind: 'blade', len: 0.92, wide: 0.075, curve: 0.0, grip: 0.22, mat: C_IRON, ribbon: '#8a6a44', d: '刀柄末端作环，便于系绳与稳握，是汉唐刀制的重要特征。' },
+                    { n: '白干枪', kind: 'polearm', h: 1.46, headLen: 0.28, headWide: 0.10, leaf: 'short', tassel: C_REDLAC, ribbon: '#a8312a', d: '白蜡木长杆枪，弹性良好，适合步骑操练与列阵突刺。' },
+                    { n: '铁锏', kind: 'polearm', h: 0.78, headLen: 0.13, headWide: 0.18, leaf: 'short', tassel: C_GOLD, ribbon: '#9a7b4f', d: '短柄棱节打击兵器，重在破甲与震击，常与刀槊并用。' },
+                    { n: '骨朵', kind: 'polearm', h: 0.72, headLen: 0.16, headWide: 0.20, leaf: 'short', tassel: C_GOLD, ribbon: '#49708f', d: '锤首如骨朵，专用于近身击打，适合卫士与重装军士。' }
+                ];
+                ITEMS.forEach((it, i) => {
+                    const p = POS[i], grp = new THREE.Group();
+                    put(box(1.08, 0.18, 1.10), 0, 0.09, 0, 0, 0, 0, grp);
+                    put(box(1.18, 0.06, 1.20), 0, 0.22, 0, 0, 0, 0, grp);
+                    put(cyl(0.045, 0.06, 0.28, 8), 0, 0.40, 0, 0, 0, 0, grp);
+                    let item;
+                    if (it.kind === 'blade') item = blade({ len: it.len, wide: it.wide, curve: it.curve, grip: it.grip, pommel: true, mat: it.mat });
+                    else item = polearm({ h: it.h, headLen: it.headLen, headWide: it.headWide, leaf: it.leaf, tassel: it.tassel, butt: true });
+                    put(item, 0, 0.65, 0, it.kind === 'blade' ? Math.PI / 2 : 0, 0, it.kind === 'blade' ? 0.08 : 0, grp);
+                    put(grp, p[0], BASE_Y, p[1], 0, i % 2 ? 0.08 : -0.08, 0, g);
+                    plaque(p[0], p[1] + 0.78, [it.n], { w: 0.52, h: 0.20, ts: 42, ss: 21, ribbon: it.ribbon });
+                    exhibit(grp, it.n, it.d, { kind: 'take', payload: { type: it.kind === 'blade' ? 'sword' : 'spear' }, category: '唐刀与兵器' });
+                });
+                wallText(0, BASE_Y + 2.55, -WZ + 0.25, Math.PI, ['唐 刀 · 百 兵'], 3.25, 0.66, { ts: 78, ribbon: '#a8312a', w: 768, h: 200 });
+            })();
+
+            /* ---- 一层 · 东侧：刀剑弓弩 ---- */
+            (function zoneBlade() {
+                const g = new THREE.Group(); scene.add(g);
+                /* 刀剑与弓弩移列南墙（门洞两侧），不再被楼梯遮挡 */
+                const RZ = WZ - 0.95;
+                put(weaponRack(5.0, 1.25, 3), -2.60, BASE_Y, RZ, 0, 0, 0, g);
+                put(weaponRack(3.4, 1.25, 3), 3.20, BASE_Y, RZ, 0, 0, 0, g);
+                const LIST = [
+                    { n: '横刀', len: 0.84, wide: 0.060, curve: 0.02, grip: 0.20, tassel: true, x: -4.20, d: '唐军佩刀，直刃窄身，装具以金银铜饰，为出土唐刀之典型。' },
+                    { n: '仪刀', len: 0.94, wide: 0.054, curve: 0.05, grip: 0.23, tassel: true, x: -3.30, d: '仪卫所佩，环首龙纹，形制华美，多用于卤簿仪仗。' },
+                    { n: '陌刀', len: 0.64, wide: 0.098, curve: 0.0, grip: 0.15, x: -2.40, d: '长柄大刀之刃，重十五斤，挥之成墙，人马俱碎。' },
+                    { n: '手斧', len: 0.30, wide: 0.15, axe: true, grip: 0.32, x: -1.50, d: '短柄战斧，破甲及斫木两用，唐军攻城必备。' },
+                    { n: '骨朵', len: 0.34, wide: 0.09, mace: true, grip: 0.44, x: -0.60, d: '短柄打击兵器，首如骨朵，专破重甲。' }
+                ];
+                LIST.forEach(b => {
+                    const grp = new THREE.Group();
+                    let item;
+                    if (b.axe) {
+                        item = new THREE.Group();
+                        put(cyl(0.023, 0.025, 0.44, 8), 0, -0.13, 0, 0, 0, 0, item);
+                        const shape = new THREE.Shape();
+                        shape.moveTo(0, -0.10); shape.lineTo(0.15, 0.04); shape.lineTo(0.19, 0.19); shape.lineTo(0.05, 0.21); shape.lineTo(0, 0.11);
+                        shape.closePath();
+                        const gg = new THREE.ExtrudeGeometry(shape, { depth: 0.034, bevelEnabled: false });
+                        gg.translate(0, 0, -0.017);
+                        item.add(new THREE.Mesh(gg, LITMAT(C_IRON)));
+                        item.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                    } else if (b.mace) {
+                        item = new THREE.Group();
+                        put(cyl(0.021, 0.025, 0.48, 8), 0, -0.06, 0, 0, 0, 0, item);
+                        const gg = faceted(new THREE.SphereGeometry(0.082, 10, 8));
+                        item.add(new THREE.Mesh(gg, LITMAT(C_IRON)));
+                        item.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                        for (let k = 0; k < 10; k++) {
+                            const a = k / 10 * Math.PI * 2, b2 = ((k * 5) % 7) / 7 * Math.PI - Math.PI / 2;
+                            put(cone(0.015, 0.055, 4), Math.cos(a) * Math.cos(b2) * 0.087, Math.sin(b2) * 0.087, Math.sin(a) * Math.cos(b2) * 0.087, Math.PI / 2 - b2, -a, 0, item);
+                        }
+                    } else item = blade(b);
+                    put(item, 0, 0.72, 0.10, 0, 0, 0.10, grp);
+                    put(grp, b.x, BASE_Y + 0.70, RZ, 0, 0, 0, g);
+                    plaque(b.x, RZ - 0.62, [b.n], { w: 0.48, h: 0.18, ts: 42, ss: 21, ribbon: '#33302e' });
+                    exhibit(grp, b.n, b.d, { kind: 'take', payload: { type: 'sword' } });
+                });
+                /* 弓与弩 */
+                const BOWS = [
+                    { n: '长弓', r: 0.62, cb: false, x: 2.30, d: '桑柘为干，筋角为里，唐军步射主兵，射程逾百步。' },
+                    { n: '擘张弩', r: 0.36, cb: true, x: 3.40, d: '以臂力张弦，轻便速发，唐军弩手标配。' }
+                ];
+                BOWS.forEach(b => {
+                    const grp = new THREE.Group();
+                    put(b.cb ? crossbow() : bow({ r: b.r, th: 0.028 }), 0, 0.72, 0.10, 0, 0, 0.10, grp);
+                    put(grp, b.x, BASE_Y + 0.70, RZ, 0, 0, 0, g);
+                    plaque(b.x, RZ - 0.62, [b.n], { w: 0.48, h: 0.18, ts: 42, ss: 21, ribbon: '#49708f' });
+                    exhibit(grp, b.n, b.d, { kind: 'bow' });
+                });
+                wallText(0, BASE_Y + 2.55, WZ - 0.25, Math.PI, ['刀 剑 弓 弩'], 3.2, 0.66, { ts: 78, ribbon: '#33302e', w: 768, h: 200 });
+            })();
+
+            /* ---- 二层 · 北廊：唐甲十三 ---- */
+            const armorRigs = [];
+            (function zoneArmor() {
+                const g = new THREE.Group(); scene.add(g);
+                const XS = [-3.05, -1.52, 0, 1.52, 3.05];
+                ARMOR_COLORS.forEach((a, i) => {
+                    const grp = new THREE.Group();
+                    grp.add(buildArmor(a));
+                    put(grp, XS[i], DECK, -WZ + 3.30, 0, 0, 0, g);
+                    plaque(XS[i], -WZ + 4.30, [a.n], { w: 0.50, h: 0.19, ts: 40, ss: 21, ribbon: '#8c2a22', y: DECK + 0.52 });
+                    exhibit(grp, a.n, a.d, { kind: 'armor' });
+                });
+                wallText(0, DECK + 2.15, -WZ + 0.30, Math.PI, ['唐 甲 十 三'], 3.2, 0.68, { ts: 78, ribbon: '#8c2a22', w: 768, h: 200 });
+                for (let i = 0; i < 2; i++) {
+                    const hang = new THREE.Group();
+                    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) put(box(0.15, 0.13, 0.03), -0.34 + c * 0.17, 0.28 - r * 0.15, 0, 0, 0, 0, hang);
+                    put(hang, -2.0 + i * 4.0, DECK + 1.80, -WZ + 0.36, 0, 0, 0, g);
+                }
+            })();
+
+            /* ---- 二层 · 南侧跑马廊：钟 · 鼓 · 沙盘（避开楼井与楼梯口） ---- */
+            let bigBell = null, drumObj = null, sandRig = null;
+            const BELL_POS = [3.20, 6.50], DRUM_POS = [-1.00, 3.20], SAND_POS = [-1.50, 6.30];
+            (function zoneDrumBell() {
+                const g = new THREE.Group(); scene.add(g);
+                /* 大钟 */
+                const bell = new THREE.Group();
+                put(box(1.60, 0.22, 0.22), 0, 2.55, 0, 0, 0, 0, bell);
+                put(box(0.20, 2.44, 0.20), -0.70, 1.22, 0, 0, 0, 0, bell);
+                put(box(0.20, 2.44, 0.20), 0.70, 1.22, 0, 0, 0, 0, bell);
+                const body = edge(faceted(new THREE.CylinderGeometry(0.30, 0.44, 0.92, 16, 1, true)));
+                put(body, 0, 1.72, 0, 0, 0, 0, bell);
+                put(edge(faceted(new THREE.CylinderGeometry(0.30, 0.24, 0.20, 16))), 0, 2.24, 0, 0, 0, 0, bell);
+                put(tor(0.45, 0.045, 6, 22), 0, 1.26, 0, Math.PI / 2, 0, 0, bell);
+                put(tor(0.30, 0.030, 6, 18), 0, 2.20, 0, Math.PI / 2, 0, 0, bell);
+                for (let i = 0; i < 4; i++) {
+                    const a = i / 4 * Math.PI * 2;
+                    put(edge(faceted(new THREE.SphereGeometry(0.055, 8, 6))), Math.cos(a) * 0.34, 1.96, Math.sin(a) * 0.34, 0, 0, 0, bell);
+                }
+                /* 撞木 */
+                const clap = new THREE.Group();
+                put(cyl(0.055, 0.055, 1.10, 8), 0, 0, 0, 0, 0, Math.PI / 2, clap);
+                put(edge(faceted(new THREE.SphereGeometry(0.085, 8, 6))), 0.55, 0, 0, 0, 0, 0, clap);
+                put(clap, 0, 1.60, -0.72);
+                bell.userData.clap = clap;
+                put(bell, BELL_POS[0], DECK, BELL_POS[1], 0, -0.35, 0, g);
+                bigBell = bell;
+                /* 鼓 */
+                const drum = new THREE.Group();
+                put(box(0.90, 0.20, 0.90), 0, 0.60, 0, 0, 0, 0, drum);
+                for (const c of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.36], [0.36, 0.36]])
+                    put(box(0.13, 0.60, 0.13), c[0], 0.30, c[1], 0, 0, 0, drum);
+                const shell = edge(faceted(new THREE.CylinderGeometry(0.46, 0.46, 0.56, 18, 1, true)));
+                put(shell, 0, 1.00, 0, 0, 0, 0, drum);
+                put(edge(faceted(new THREE.CylinderGeometry(0.47, 0.47, 0.06, 18))), 0, 1.28, 0, 0, 0, 0, drum);
+                put(edge(faceted(new THREE.CylinderGeometry(0.47, 0.47, 0.06, 18))), 0, 0.72, 0, 0, 0, 0, drum);
+                for (let i = 0; i < 16; i++) {
+                    const a = i / 16 * Math.PI * 2;
+                    put(line([[Math.cos(a) * 0.47, 0.75, Math.sin(a) * 0.47], [Math.cos(a) * 0.47, 1.25, Math.sin(a) * 0.47]]), 0, 0, 0, 0, 0, 0, drum);
+                }
+                put(cyl(0.30, 0.30, 0.05, 16), 0, 1.31, 0, 0, 0, 0, drum);
+                put(drum, DRUM_POS[0], DECK, DRUM_POS[1], 0, 0.5, 0, g);
+                drumObj = drum;
+                /* 沙盘 */
+                const sand = new THREE.Group();
+                put(box(2.60, 0.20, 1.70), 0, 0.60, 0, 0, 0, 0, sand);
+                put(box(2.74, 0.06, 1.84), 0, 0.72, 0, 0, 0, 0, sand);
+                for (const c of [[-1.18, -0.75], [1.18, -0.75], [-1.18, 0.75], [1.18, 0.75]])
+                    put(cyl(0.05, 0.05, 0.56, 6), c[0], 0.28, c[1], 0, 0, 0, sand);
+                put(box(2.36, 0.06, 1.46), 0, 0.75, 0, 0, 0, 0, sand);
+                const blocks = new THREE.Group();
+                for (let i = 0; i < 6; i++) {
+                    const a = i / 6 * Math.PI * 2;
+                    const blk = new THREE.Group();
+                    for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
+                        put(box(0.05, 0.10, 0.05), -0.03 + c * 0.055, 0.05, -0.05 + r * 0.05, 0, 0, 0, blk);
+                    put(blk, Math.cos(a) * 0.62, 0.78, Math.sin(a) * 0.32, 0, a, 0, blocks);
+                }
+                sand.add(blocks);
+                put(cyl(0.011, 0.011, 0.42, 6), 0, 0.99, 0, 0, 0, 0, sand);
+                const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+                const c2 = cv.getContext('2d');
+                c2.fillStyle = '#a8312a'; c2.fillRect(0, 0, 64, 64);
+                c2.fillStyle = '#f7ecd6'; c2.font = 'bold 40px "Microsoft YaHei",serif';
+                c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('唐', 32, 34);
+                const tm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide });
+                labelMats.push(tm);
+                put(new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), tm), 0.11, 1.06, 0, 0, 0, 0, sand);
+                put(sand, SAND_POS[0], DECK, SAND_POS[1], 0, 0, 0, g);
+                sandRig = { grp: sand, blocks, t: 0 };
+                exhibit(sand, '六花阵沙盘', '唐李靖所创阵法，六军分列如花瓣，中军居心，攻守相济。可转动阵形。', { kind: 'sand' });
+            })();
+
+            /* ---- 一层 · 校武场：木人桩 ---- */
+            const dummyRigs = [];
+            (function zoneDummy() {
+                const g = new THREE.Group(); scene.add(g);
+                for (let i = 0; i < 2; i++) {
+                    const d = new THREE.Group();
+                    put(cyl(0.14, 0.16, 1.60, 10), 0, 0.80, 0, 0, 0, 0, d);
+                    put(cyl(0.34, 0.30, 0.05, 10), 0, 0.02, 0, 0, 0, 0, d);
+                    /* 横臂 */
+                    put(cyl(0.055, 0.055, 0.90, 8), 0, 1.28, 0, 0, 0, Math.PI / 2, d);
+                    put(cyl(0.055, 0.055, 0.70, 8), 0, 1.10, 0, Math.PI / 2, 0, 0, d);
+                    put(edge(faceted(new THREE.SphereGeometry(0.11, 10, 8))), 0, 1.60, 0, 0, 0, 0, d);
+                    put(box(0.30, 0.36, 0.14), 0, 1.14, 0.02, 0, 0, 0, d);
+                    for (let k = 0; k < 3; k++) put(line([[-0.13, 1.02 + k * 0.11, 0.10], [0.13, 1.02 + k * 0.11, 0.10]]), 0, 0, 0, 0, 0, 0, d);
+                    put(d, -3.10 + i * 6.20, BASE_Y, 2.40, 0, i ? -0.5 : 0.5, 0, g);
+                    plaque(-3.10 + i * 6.20, 2.40 + (i ? 0.9 : -0.9), ['木人桩'], { w: 0.44, h: 0.18, ts: 40, ss: 21, ribbon: '#8a6a44' });
+                    exhibit(d, '木人桩', '军士习武之具，练刺、劈、格、挡。击之有声。', { kind: 'dummy' });
+                    dummyRigs.push(d);
+                }
+            })();
+
+            /* ---- 中庭：长信灯 + 庭燎火盆 ---- */
+            let lampOn = true, lampP = 1, lampGroup = null;
+            (function buildLamp() {
+                const lg = new THREE.Group();
+                put(line([[0, 0, 0], [0, -0.55, 0]]), 0, 0, 0, 0, 0, 0, lg);
+                const y0 = 5.55;
+                put(edge(new THREE.ConeGeometry(0.32, 0.24, 8)), 0, y0 + 0.10, 0, 0, 0, 0, lg);
+                put(edge(new THREE.CylinderGeometry(0.28, 0.32, 0.48, 8)), 0, y0 - 0.24, 0, 0, 0, 0, lg);
+                put(edge(new THREE.CylinderGeometry(0.11, 0.19, 0.20, 8)), 0, y0 - 0.58, 0, 0, 0, 0, lg);
+                for (let i = 0; i < 8; i++) {
+                    const a = i / 8 * Math.PI * 2;
+                    put(line([[Math.cos(a) * 0.30, y0, Math.sin(a) * 0.30], [Math.cos(a) * 0.30, y0 - 0.48, Math.sin(a) * 0.30]]), 0, 0, 0, 0, 0, 0, lg);
+                }
+                const flame = new THREE.Group();
+                put(line([[0, -0.10, 0], [0.05, -0.02, 0], [0.04, 0.06, 0], [0, 0.14, 0], [-0.04, 0.06, 0], [-0.05, -0.02, 0], [0, -0.10, 0]]), 0, 0, 0, 0, 0, 0, flame);
+                put(flame, 0, y0 - 0.68, 0, 0, 0, 0, lg);
+                lg.userData.flame = flame;
+                const halo = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 10), new THREE.MeshBasicMaterial({
+                    color: 0xffce85, transparent: true, opacity: 0.13, depthWrite: false
+                }));
+                halo.userData.noHit = true; put(halo, 0, y0 - 0.28, 0, 0, 0, 0, lg);
+                lg.position.set(0, 0, -1.0);
+                scene.add(lg);
+                lampGroup = lg;
+            })();
+
+            let fireOn = false, fireP = 0, brazier = null;
+            const FX = 0, FZ = 5.10;
+            (function buildBrazier() {
+                const g = new THREE.Group();
+                put(edge(new THREE.CylinderGeometry(0.42, 0.28, 0.32, 14)), 0, BASE_Y + 0.86, 0, 0, 0, 0, g);
+                put(edge(new THREE.TorusGeometry(0.43, 0.05, 6, 18)), 0, BASE_Y + 1.02, 0, Math.PI / 2, 0, 0, g);
+                for (let i = 0; i < 3; i++) {
+                    const a = i / 3 * Math.PI * 2;
+                    logBetween([Math.cos(a) * 0.32, BASE_Y + 0.16, Math.sin(a) * 0.32], [Math.cos(a) * 0.11, BASE_Y + 0.72, Math.sin(a) * 0.11], 0.042, g, 6);
+                }
+                put(edge(new THREE.CylinderGeometry(0.32, 0.40, 0.16, 14)), 0, BASE_Y + 0.10, 0, 0, 0, 0, g);
+                const flame = new THREE.Group();
+                put(line([[0, 0, 0], [0.12, 0.16, 0.03], [0.08, 0.34, -0.02], [0, 0.50, 0], [-0.08, 0.34, 0.02], [-0.12, 0.16, -0.03], [0, 0, 0]]), 0, 0, 0, 0, 0, 0, flame);
+                put(line([[0, 0, 0], [0.05, 0.22, -0.04], [0, 0.40, 0], [-0.05, 0.22, 0.04], [0, 0, 0]]), 0, 0, 0, 0, 0, 0, flame);
+                put(flame, 0, BASE_Y + 0.98, 0, 0, 0, 0, g);
+                g.userData.flame = flame;
+                put(g, FX, 0, FZ);
+                g.traverse(o => { if (o.isMesh) o.userData.noHit = true; });
+                brazier = g;
+                exhibit(g, '庭燎火盆', '庭院照明之具。点燃后全场明暗随之变化。', { kind: 'fire' });
+            })();
+
+            /* ==========================================================
+             * 13. 庭院
+             * ========================================================== */
+            const staticF = [], staticE = [];
+            function addStatic(g, x, y, z, ry, s, sy) {
+                const m = new THREE.Matrix4();
+                m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry || 0, 0)),
+                    new THREE.Vector3(s, sy === undefined ? s : sy, s));
+                const g2 = g.clone().applyMatrix4(m);
+                staticF.push(g2); staticE.push(new THREE.EdgesGeometry(g2, 1));
+            }
+            (function yard() {
+                const TRUNK = new THREE.CylinderGeometry(0.11, 0.18, 1.5, 7);
+                const C1 = new THREE.ConeGeometry(1.05, 1.5, 7), C2 = new THREE.ConeGeometry(0.82, 1.4, 7), C3 = new THREE.ConeGeometry(0.56, 1.2, 7);
+                for (let i = 0; i < 40; i++) {
+                    const a = (i / 40) * Math.PI * 2 + (i % 3) * 0.4;
+                    const r = 18 + (i % 5) * 2.4 + ((i * 37) % 11) * 0.55;
+                    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+                    if (Math.abs(x) < 10 && Math.abs(z) < 12) continue;
+                    const s = 1.0 + ((i * 13) % 7) * 0.15, ry = a * 1.7;
+                    addStatic(TRUNK, x, 0.75 * s, z, ry, s);
+                    addStatic(C1, x, 1.90 * s, z, ry, s);
+                    addStatic(C2, x, 2.55 * s, z, ry, s);
+                    addStatic(C3, x, 3.15 * s, z, ry, s);
+                }
+                function stoneLamp(x, z) {
+                    const g = new THREE.Group();
+                    put(box(0.50, 0.14, 0.50), 0, 0.07, 0, 0, 0, 0, g);
+                    put(cyl(0.12, 0.16, 0.86, 8), 0, 0.56, 0, 0, 0, 0, g);
+                    put(box(0.48, 0.16, 0.48), 0, 1.02, 0, 0, 0, 0, g);
+                    put(box(0.38, 0.32, 0.38), 0, 1.26, 0, 0, 0, 0, g);
+                    put(cone(0.34, 0.22, 4), 0, 1.54, 0, 0, 0, 0, g);
+                    put(edge(faceted(new THREE.SphereGeometry(0.075, 8, 6))), 0, 1.72, 0, 0, 0, 0, g);
+                    put(g, x, 0, z);
+                }
+                stoneLamp(-7.6, 12.0); stoneLamp(7.6, 12.0); stoneLamp(-7.6, -12.0); stoneLamp(7.6, -12.0);
+                function lion(x, z, ry) {
+                    const g = new THREE.Group();
+                    put(box(0.64, 0.28, 0.92), 0, 0.14, 0, 0, 0, 0, g);
+                    put(edge(faceted(new THREE.BoxGeometry(0.40, 0.46, 0.72)), 22), 0, 0.51, 0.02, 0, 0, 0, g);
+                    put(edge(faceted(new THREE.SphereGeometry(0.24, 10, 8)), 22), 0, 0.85, 0.31, 0, 0, 0, g);
+                    for (const s of [-1, 1]) put(cone(0.065, 0.13, 5), s * 0.15, 1.01, 0.28, 0, 0, s * 0.4, g);
+                    put(g, x, 0, z, 0, ry || 0, 0);
+                }
+                lion(-3.6, WZ + 3.4, 0.20); lion(3.6, WZ + 3.4, -0.20);
+            })();
+            {
+                const bg = new THREE.Group();
+                staticF.forEach(g2 => bg.add(new THREE.Mesh(g2, FILL)));
+                staticE.forEach(e => bg.add(new THREE.LineSegments(e, MAT)));
+                scene.add(bg);
+            }
+
+            /* ==========================================================
+             * 14. 天空 / 日月 / 星 / 云 / 天气
+             * ========================================================== */
+            const SKY_STOPS = [
+                [0.0, 0x050810], [3.5, 0x0e1526], [4.5, 0x1d2440], [5.3, 0x463860],
+                [6.0, 0x9e5c76], [6.4, 0xe98a6c], [6.9, 0xffad7e], [7.5, 0xf8e5cb],
+                [9.0, 0xfdfbf6], [15.0, 0xfdfbf6],
+                [16.6, 0xfdeada], [17.4, 0xfcd3a0], [18.1, 0xffa268], [18.6, 0xf77452],
+                [19.1, 0xc75a6e], [19.6, 0x6e4a78], [20.2, 0x33355e], [21.0, 0x141a30],
+                [22.0, 0x080b14], [24.0, 0x050810]
+            ];
+            const _c1 = new THREE.Color(), _c2 = new THREE.Color(), _gray = new THREE.Color(), _sky = new THREE.Color();
+            const _white = new THREE.Color(0xffffff), _amb = new THREE.Color(), _nightAmb = new THREE.Color(0x4a5570);
+            const _warm = new THREE.Color(0xffd9a0), _moonCol = new THREE.Color(0x8090a0);
+            function skyColorAt(h, out) {
+                for (let i = 0; i < SKY_STOPS.length - 1; i++) {
+                    const a = SKY_STOPS[i], b = SKY_STOPS[i + 1];
+                    if (h >= a[0] && h <= b[0]) { return out.setHex(a[1]).lerp(_c2.setHex(b[1]), (h - a[0]) / (b[0] - a[0])); }
+                }
+                return out.setHex(SKY_STOPS[0][1]);
+            }
+            const glowCv = document.createElement('canvas'); glowCv.width = 64; glowCv.height = 64;
+            {
+                const c = glowCv.getContext('2d');
+                const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+                gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,235,205,0.55)'); gr.addColorStop(1, 'rgba(255,200,150,0)');
+                c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
+            }
+            const glowTex = new THREE.CanvasTexture(glowCv);
+            const sunGroup = new THREE.Group();
+            const sunFillMat = new THREE.MeshBasicMaterial({ color: 0xffd75e, transparent: true, fog: false, side: THREE.DoubleSide });
+            const sunLineMat = new THREE.LineBasicMaterial({ color: 0xc98a2e, transparent: true, fog: false });
+            {
+                sunGroup.add(new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), sunFillMat));
+                sunGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CircleGeometry(1.7, 28), 15), sunLineMat));
+                const rp = [];
+                for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; rp.push([Math.cos(a) * 2.1, Math.sin(a) * 2.1, 0], [Math.cos(a) * 2.9, Math.sin(a) * 2.9, 0]); }
+                sunGroup.add(new THREE.LineSegments(geo(rp), sunLineMat));
+            }
+            const sunGlowA = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffc8a0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            const sunGlowB = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff9760, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            sunGlowA.position.z = 0.5; sunGlowB.position.z = 0.4;
+            sunGroup.add(sunGlowA); sunGroup.add(sunGlowB);
+            scene.add(sunGroup);
+            const moonGroup = new THREE.Group();
+            const moonFill = new THREE.MeshBasicMaterial({ color: 0xe8e0f5, transparent: true, fog: false, side: THREE.DoubleSide });
+            const moonLine = new THREE.LineBasicMaterial({ color: 0x6f7096, transparent: true, fog: false });
+            {
+                moonGroup.add(new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), moonFill));
+                moonGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CircleGeometry(1.4, 32), 15), moonLine));
+                for (const k of [[0.40, 0.36, 0.28], [-0.38, -0.22, 0.18], [0.05, -0.52, 0.13]]) {
+                    const cr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CircleGeometry(k[2], 12), 15), moonLine);
+                    cr.position.set(k[0], k[1], 0.02); moonGroup.add(cr);
+                }
+            }
+            const moonGlow = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x93a8e8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+            moonGlow.position.z = 0.3; moonGroup.add(moonGlow);
+            scene.add(moonGroup);
+
+            function capDir(yMin) {
+                const y = yMin + Math.random() * (1 - yMin), t = Math.sqrt(Math.max(0, 1 - y * y)), th = Math.random() * Math.PI * 2;
+                return { x: t * Math.cos(th), y: y, z: t * Math.sin(th) };
+            }
+            const STAR_N = 620;
+            const starPos = new Float32Array(STAR_N * 3), starTw = new Float32Array(STAR_N), starSp = new Float32Array(STAR_N), starSz = new Float32Array(STAR_N);
+            for (let i = 0; i < STAR_N; i++) {
+                const d = capDir(0.06), r = 100;
+                starPos[i * 3] = d.x * r; starPos[i * 3 + 1] = d.y * r; starPos[i * 3 + 2] = d.z * r;
+                starTw[i] = Math.random() * Math.PI * 2; starSp[i] = 0.45 + Math.random() * 1.5;
+                starSz[i] = Math.random() < 0.08 ? 6.0 + Math.random() * 2.6 : 2.8 + Math.random() * 2.2;
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            starGeo.setAttribute('aTwinkle', new THREE.BufferAttribute(starTw, 1));
+            starGeo.setAttribute('aSpeed', new THREE.BufferAttribute(starSp, 1));
+            starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSz, 1));
+            const starU = { uTime: { value: 0 }, uOpacity: { value: 0 } };
+            const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
+                uniforms: starU,
+                vertexShader: `
+                    attribute float aTwinkle; attribute float aSpeed; attribute float aSize;
+                    varying float vTw; uniform float uTime;
+                    void main(){
+                        vec4 mv = modelViewMatrix * vec4(position,1.0);
+                        gl_Position = projectionMatrix * mv;
+                        float tw = 0.45 + 0.55 * abs(sin(uTime * aSpeed * 0.5 + aTwinkle));
+                        gl_PointSize = aSize * (0.75 + 0.55 * tw) * (210.0 / -mv.z);
+                        vTw = tw;
+                    }`,
+                fragmentShader: `
+                    varying float vTw; uniform float uOpacity;
+                    void main(){
+                        vec2 c = gl_PointCoord - vec2(0.5);
+                        float d = length(c); if (d > 0.5) discard;
+                        float e = 1.0 - d * 2.0;
+                        gl_FragColor = vec4(vec3(0.88,0.92,1.00) * 1.35, e * e * vTw * uOpacity);
+                    }`,
+                transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
+            }));
+            stars.frustumCulled = false; scene.add(stars);
+
+            /* 时刻（保留昼夜循环；天气系统已移除） */
+            let gameSec = 10 * 3600, timeScale = 60;
+            const curHour = () => (gameSec / 3600) % 24;
+            const timeSlider = document.getElementById('timeSlider'), speedSlider = document.getElementById('speedSlider');
+            function sliderToScale(v) { if (v <= 0) return 0; if (v <= 0.5) return v * 120; return 60 + (v - 0.5) * 2 * (3600 - 60); }
+            speedSlider.addEventListener('input', () => { timeScale = sliderToScale(parseFloat(speedSlider.value)); });
+            timeScale = sliderToScale(0.22);
+            let draggingTime = false;
+            timeSlider.addEventListener('pointerdown', () => draggingTime = true);
+            addEventListener('pointerup', () => draggingTime = false);
+            timeSlider.addEventListener('input', () => { gameSec = parseFloat(timeSlider.value) * 3600; });
+
+            /* ==========================================================
+             * 15. 灵光球（唯一可控身影：小、慢飘、自带光照）
+             * ========================================================== */
+            const charRoot = new THREE.Group(); scene.add(charRoot);
+            const ORB_R = 0.085;                 // 很小
+            const ORB_HOVER = 0.42;              // 离地悬浮高度
+            (function buildOrb() {
+                const core = edge(faceted(new THREE.SphereGeometry(ORB_R, 14, 10)));
+                core.children[0].material = new THREE.MeshBasicMaterial({ color: 0xfff6d8 });
+                labelMats.push(core.children[0].material);
+                charRoot.add(core);
+                /* 双环（作绕轴旋转，代替走路动画） */
+                for (let i = 0; i < 2; i++) {
+                    const r = tor(ORB_R * 1.95 + i * 0.05, 0.006, 4, 18);
+                    r.rotation.set(i ? 0.7 : 1.15, i ? 0.4 : 1.9, 0.3);
+                    r.children[0].material = new THREE.MeshBasicMaterial({ color: 0xffdc9a, transparent: true, opacity: 0.8 });
+                    labelMats.push(r.children[0].material);
+                    charRoot.add(r);
+                }
+                /* 柔光（不参与描边） */
+                const halo = new THREE.Mesh(new THREE.SphereGeometry(ORB_R * 3.0, 14, 10), new THREE.MeshBasicMaterial({
+                    color: 0xffe9a8, transparent: true, opacity: 0.20, depthWrite: false
+                }));
+                halo.userData.noHit = true; charRoot.add(halo);
+                /* 曳光尾迹 */
+                const trail = [];
+                for (let i = 0; i < 9; i++) {
+                    const d = edge(faceted(new THREE.SphereGeometry(ORB_R * 0.62, 8, 6)));
+                    d.children[0].material = new THREE.MeshBasicMaterial({
+                        color: 0xffe0a0, transparent: true, opacity: 0.42 - i * 0.042, depthWrite: false
+                    });
+                    labelMats.push(d.children[0].material);
+                    scene.add(d); d.visible = false;
+                    trail.push(d);
+                }
+                charRoot.userData = { core, halo, trail, ring0: charRoot.children[1], ring1: charRoot.children[2] };
+            })();
+
+            /* 池：拾取物 / 箭雨 */
+            const pool = { picks: [], arrows: [] };
+            (function buildPool() {
+                for (let i = 0; i < 8; i++) {
+                    const a = new THREE.Group();
+                    put(cyl(0.006, 0.006, 0.34, 5), 0, 0, 0, Math.PI / 2, 0, 0, a);
+                    put(cone(0.022, 0.07, 5), 0, 0.21, 0, -Math.PI / 2, 0, 0, a);
+                    a.visible = false; scene.add(a);
+                    pool.arrows.push({ g: a, t: 0, vx: 0, vy: 0, vz: 0, x: 0, y: 0, z: 0 });
+                }
+            })();
+
+            /* 铜镞收集物 */
+            const PICK_SPOTS = [
+                [-3.2, 1.2], [-1.8, 3.6], [1.6, 4.2], [3.2, -0.6], [-2.4, -2.4], [2.2, -4.6],
+                [-3.4, -5.4], [0.6, -6.6], [3.4, 6.6], [-3.4, 6.4], [-0.9, 6.9], [1.9, 1.0]
+            ];
+            let picked = 0;
+            const pickups = [];
+            (function buildPicks() {
+                PICK_SPOTS.forEach((p, i) => {
+                    const g = new THREE.Group();
+                    const head = edge(faceted(new THREE.ConeGeometry(0.055, 0.16, 5)));
+                    head.children[0].material = LITMAT(C_GOLD);
+                    put(head, 0, 0.14, 0, 0, 0, 0, g);
+                    put(cyl(0.012, 0.012, 0.22, 6), 0, 0.02, 0, 0, 0, 0, g);
+                    put(tor(0.035, 0.008, 4, 10), 0, 0.06, 0, Math.PI / 2, 0, 0, g);
+                    g.position.set(p[0], BASE_Y, p[1]);
+                    g.userData.spin = 0.6 + i * 0.13;
+                    scene.add(g);
+                    pickups.push(g);
+                });
+            })();
+
+            /* ==========================================================
+             * 16. 碰撞与地面
+             * ========================================================== */
+            const PLAYER_R = 0.30;
+            const solidBoxes = [];
+            {
+                /* 碰撞盒：外缘收在台基范围内（台基到 ±(WZ+1.5)），
+                 * 免得玩家还没走到门口就被墙盒推开 */
+                solidBoxes.push({ x1: -WX - 0.35, z1: WZ + 0.30, x2: -1.32, z2: WZ + 0.80 });
+                solidBoxes.push({ x1: 1.32, z1: WZ + 0.30, x2: WX + 0.35, z2: WZ + 0.80 });
+                solidBoxes.push({ x1: -WX - 0.35, z1: -WZ, x2: WX + 0.35, z2: -WZ + 0.50 });
+                solidBoxes.push({ x1: -WX - 0.50, z1: -WZ, x2: -WX + 0.35, z2: WZ });
+                solidBoxes.push({ x1: WX - 0.35, z1: -WZ, x2: WX + 0.50, z2: WZ });
+                solidBoxes.push({ x1: -60, z1: -60, x2: 60, z2: -17 });
+                solidBoxes.push({ x1: -60, z1: 17, x2: 60, z2: 60 });
+                solidBoxes.push({ x1: -60, z1: -60, x2: -17, z2: 60 });
+                solidBoxes.push({ x1: 17, z1: -60, x2: 60, z2: 60 });
+            }
+            const DOOR_BOX = { x1: -1.20, z1: WZ - 0.32, x2: 1.20, z2: WZ + 0.32 };
+            const platformBoxes = [];
+            function addPlatform(x1, z1, x2, z2, top, bot, walk) {
+                platformBoxes.push({ x1, z1, x2, z2, top, bot: bot === undefined ? 0 : bot, walk: !!walk });
+            }
+            addPlatform(-7.6, -9.6, 7.6, 9.6, BASE_Y, 0, true);
+            addPlatform(-3.3, WZ + 1.70, 3.3, WZ + 2.45, BASE_Y * 0.78, 0, true);
+            addPlatform(-3.6, WZ + 2.45, 3.6, WZ + 3.45, BASE_Y * 0.52, 0, true);
+            addPlatform(-3.9, WZ + 3.45, 3.9, WZ + 4.10, BASE_Y * 0.26, 0, true);
+            addPlatform(-WX, -WZ, WX, ATRIUM_Z1, DECK, DECK - DECK_T, true);
+            /* 二层东跑马廊：在楼梯口（z 1.45..3.55）让开，使梯段可达 */
+            addPlatform(ATRIUM_X2, ATRIUM_Z1, WX, 3.55, DECK, DECK - DECK_T, true);
+            addPlatform(ATRIUM_X2, 1.45, WX, ATRIUM_Z1, DECK, DECK - DECK_T, true);
+            /* 中庭唐刀与百兵展台 */
+            [[-2.55, -1.10], [-0.85, -1.10], [0.85, -1.10], [-0.30, -3.50]].forEach(p =>
+                addPlatform(p[0] - 0.72, p[1] - 1.05, p[0] + 0.72, p[1] + 1.05, BASE_Y + 0.66));
+            addPlatform(-1.05, 1.30, 1.05, 3.20, BASE_Y + 0.40);           // 中庭展台
+            addPlatform(2.40, 5.40, 4.00, 7.60, DECK + 0.02, DECK);        // 钟架底座
+            addPlatform(-2.95, 5.30, -0.05, 7.30, DECK + 0.78, DECK);      // 六花阵沙盘
+            addPlatform(-1.50, 2.75, -0.50, 3.65, DECK + 0.30, DECK);      // 鼓座
+            for (let i = 0; i < STAIR_N; i++) {
+                const top = (STAIR_N - i) * STAIR_RISE;
+                const zc = STAIR_Z0 + i * STAIR_RUN;
+                addPlatform(STAIR_X1, zc - STAIR_RUN / 2, STAIR_X2, zc + STAIR_RUN / 2, top, 0, true);
+            }
+            const STEP_UP = 0.70, WALL_STEP = 0.18, PUSH = PLAYER_R + 0.02;
+            const CHAR_TOP = 0.35;      // 灵光球整体高度（用于遮挡判定，很小）
+            function groundAt(x, z, curY) {
+                let g = 0;
+                for (const p of platformBoxes) {
+                    if (x <= p.x1 || x >= p.x2 || z <= p.z1 || z >= p.z2) continue;
+                    if (p.bot && curY + 0.05 < p.bot) continue;
+                    if (curY + STEP_UP < p.top) continue;
+                    if (p.top > g) g = p.top;
+                }
+                return g;
+            }
+            function overSolid(px, pz, y) {
+                const R2 = PLAYER_R * PLAYER_R;
+                /* 需要真正重叠（留 2cm 余量）才算阻挡，避免"擦边即卡" */
+                const SKIN = 0.02, R2S = R2 - SKIN * SKIN;
+                const chk = b => {
+                    const cx = Math.max(b.x1, Math.min(px, b.x2)), cz = Math.max(b.z1, Math.min(pz, b.z2));
+                    const dx = px - cx, dz = pz - cz;
+                    return dx * dx + dz * dz < R2S;
+                };
+                for (const b of solidBoxes) if (chk(b)) return true;
+                if (!doorOpen && chk(DOOR_BOX)) return true;
+                for (const p of platformBoxes) {
+                    if (p.walk) continue;
+                    const feetLow = y < p.top - WALL_STEP;        // 脚明显低于台面
+                    const bodyUp = y + CHAR_TOP > (p.bot || 0);   // 球体未整体在台面之下
+                    if (feetLow && bodyUp && chk(p)) return true;
+                }
+                return false;
+            }
+            function collideXZ(px, pz, y) {
+                for (let pass = 0; pass < 4; pass++) {
+                    const before = px + ',' + pz;
+                    for (const b of solidBoxes) {
+                        const cx = Math.max(b.x1, Math.min(px, b.x2)), cz = Math.max(b.z1, Math.min(pz, b.z2));
+                        const dx = px - cx, dz = pz - cz, d2 = dx * dx + dz * dz;
+                        if (d2 < PLAYER_R * PLAYER_R) {
+                            if (d2 < 1e-9) {
+                                const l = px - b.x1, r = b.x2 - px, t = pz - b.z1, bo = b.z2 - pz;
+                                const m = Math.min(l, r, t, bo);
+                                if (m === l) px = b.x1 - PUSH; else if (m === r) px = b.x2 + PUSH;
+                                else if (m === t) pz = b.z1 - PUSH; else pz = b.z2 + PUSH;
+                            } else { const d = Math.sqrt(d2); px = cx + dx / d * PUSH; pz = cz + dz / d * PUSH; }
+                        }
+                    }
+                    for (const p of platformBoxes) {
+                        if (p.walk) continue;
+                        if (y >= p.top - WALL_STEP || y + CHAR_TOP <= (p.bot || 0)) continue;
+                        const cx = Math.max(p.x1, Math.min(px, p.x2)), cz = Math.max(p.z1, Math.min(pz, p.z2));
+                        const dx = px - cx, dz = pz - cz, d2 = dx * dx + dz * dz;
+                        if (d2 < PLAYER_R * PLAYER_R) {
+                            if (d2 < 1e-9) {
+                                const l = px - p.x1, r = p.x2 - px, t = pz - p.z1, bo = p.z2 - pz;
+                                const m = Math.min(l, r, t, bo);
+                                if (m === l) px = p.x1 - PUSH; else if (m === r) px = p.x2 + PUSH;
+                                else if (m === t) pz = p.z1 - PUSH; else pz = p.z2 + PUSH;
+                            } else { const d = Math.sqrt(d2); px = cx + dx / d * PUSH; pz = cz + dz / d * PUSH; }
+                        }
+                    }
+                    if (before === px + ',' + pz) break;
+                }
+                return [px, pz];
+            }
+            /* 推离若仍有重叠，则否决这一步（避免被推入刀锋位置） */
+            function resolveMove(fromX, fromZ, toX, toZ, y) {
+                if (!overSolid(toX, toZ, y)) return [toX, toZ];
+                if (overSolid(fromX, fromZ, y)) return collideXZ(toX, toZ, y);
+                const c1 = collideXZ(toX, fromZ, y);
+                if (!overSolid(c1[0], c1[1], y)) return c1;
+                const c2 = collideXZ(fromX, toZ, y);
+                if (!overSolid(c2[0], c2[1], y)) return c2;
+                return [fromX, fromZ];
+            }
+
+            /* ==========================================================
+             * 17. 玩家状态 / 输入
+             * ========================================================== */
+            /* HUD 元素（updateWorld 与拾取提示都会用到，提前取出） */
+            const hudClock = document.getElementById('hudClock'), hudPlace = document.getElementById('hudPlace'), hudPick = document.getElementById('hudPick');
+            const player = { pos: new THREE.Vector3(0, 0, WZ + 3.0), vy: 0, yaw: Math.PI, speed: 0, onGround: true, groundT: 0, phase: 0, bob: 0, lastStep: 0 };
+            let camYaw = Math.PI, camPitch = 0.26, viewDist = 3.2, pendYaw = 0, pendPitch = 0;
+            let viewMode = 'tp';
+            const FIX_LOOK = V(0, 2.4, 0);
+            let fixYaw = Math.atan2(15, 19), fixPitch = Math.asin(6.6 / Math.hypot(15, 19, 6.6)), fixDist = Math.hypot(15, 19, 6.6);
+            let doorOpen = true, doorP = 1;
+            let carouselOn = true, bellCool = 0, arrowRain = 0;
+
+            const keys = {};
+            let joyX = 0, joyY = 0, sprintBtnDown = false;
+            function tryJump() {
+                const now = performance.now() * 0.001;
+                if (player.onGround || (now - player.groundT) < 0.14) {
+                    player.vy = 5.2; player.onGround = false; player.groundT = -10;
+                    SND.play('jump');
+                }
+            }
+            addEventListener('keydown', e => {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                keys[e.code] = true;
+                if (e.code === 'Space') { e.preventDefault(); tryJump(); }
+                if (e.code === 'KeyE') interact();
+                if (e.code === 'KeyV') setView(viewMode === 'tp' ? 'fixed' : 'tp');
+                if (e.code === 'Escape') closeInspect();
+                if (e.code === 'KeyC') { closeInspect(); viewDist = Math.max(1.6, viewDist - 0.65); toast('近看镜头'); }
+            });
+            addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' && player.vy > 2.0) player.vy = 2.0; });
+            const joyZone = document.getElementById('joyZone'), joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
+            const JOY_R = 44; let joyId = null, joyCx = 0, joyCy = 0;
+            function setKnob(dx, dy) { joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+            joyZone.addEventListener('pointerdown', e => {
+                if (joyId !== null) return; joyId = e.pointerId; joyCx = e.clientX; joyCy = e.clientY;
+                joyBase.style.display = 'block'; joyBase.style.left = joyCx + 'px'; joyBase.style.top = joyCy + 'px';
+                setKnob(0, 0); joyZone.setPointerCapture(e.pointerId); e.preventDefault();
+            });
+            joyZone.addEventListener('pointermove', e => {
+                if (e.pointerId !== joyId) return;
+                let dx = e.clientX - joyCx, dy = e.clientY - joyCy;
+                const m = Math.hypot(dx, dy); if (m > JOY_R) { dx = dx / m * JOY_R; dy = dy / m * JOY_R; }
+                setKnob(dx, dy); joyX = dx / JOY_R; joyY = dy / JOY_R; e.preventDefault();
+            });
+            function joyEnd(e) { if (e.pointerId !== joyId) return; joyId = null; joyX = 0; joyY = 0; joyBase.style.display = 'none'; setKnob(0, 0); }
+            joyZone.addEventListener('pointerup', joyEnd); joyZone.addEventListener('pointercancel', joyEnd);
+            const btnSprint = document.getElementById('btnSprint'), btnJump = document.getElementById('btnJump'), btnAct = document.getElementById('btnAct');
+            btnSprint.addEventListener('pointerdown', e => { sprintBtnDown = true; btnSprint.classList.add('pressed'); e.preventDefault(); });
+            function sprintEnd() { sprintBtnDown = false; btnSprint.classList.remove('pressed'); }
+            btnSprint.addEventListener('pointerup', sprintEnd); btnSprint.addEventListener('pointercancel', sprintEnd);
+            btnJump.addEventListener('pointerdown', e => { btnJump.classList.add('pressed'); tryJump(); e.preventDefault(); });
+            btnJump.addEventListener('pointerup', () => { btnJump.classList.remove('pressed'); if (player.vy > 2.0) player.vy = 2.0; });
+            btnAct.addEventListener('pointerdown', e => { btnAct.classList.add('pressed'); interact(); e.preventDefault(); });
+            btnAct.addEventListener('pointerup', () => btnAct.classList.remove('pressed'));
+
+            let dragInfo = null; const ptrs = new Map(); let pinchMode = false, pinchD = 0, didPinch = false;
+            renderer.domElement.addEventListener('pointerdown', e => {
+                try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+                ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (ptrs.size === 2) {
+                    const v = [...ptrs.values()]; pinchD = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+                    pinchMode = true; didPinch = true; dragInfo = null;
+                } else if (ptrs.size === 1) { dragInfo = { x: e.clientX, y: e.clientY, moved: 0 }; didPinch = false; }
+            });
+            renderer.domElement.addEventListener('pointermove', e => {
+                if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pinchMode && ptrs.size >= 2) {
+                    const v = [...ptrs.values()]; const nd = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+                    const diff = pinchD - nd;
+                    if (viewMode === 'fixed') fixDist = Math.max(7, Math.min(60, fixDist + diff * 0.03));
+                    else viewDist = Math.max(1.3, Math.min(6.5, viewDist + diff * 0.006));
+                    pinchD = nd; return;
+                }
+                if (!dragInfo) return;
+                const dx = e.clientX - dragInfo.x, dy = e.clientY - dragInfo.y;
+                if (inspecting && inspectRoot) { inspectRoot.rotation.y += dx * 0.009; dragInfo.x = e.clientX; dragInfo.y = e.clientY; dragInfo.moved += Math.abs(dx) + Math.abs(dy); return; }
+                dragInfo.x = e.clientX; dragInfo.y = e.clientY;
+                dragInfo.moved += Math.abs(dx) + Math.abs(dy);
+                pendYaw -= dx * 0.0055;
+                pendPitch += dy * 0.0045;
+            });
+            renderer.domElement.addEventListener('pointerup', e => {
+                ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchMode = false;
+                if (!dragInfo) return;
+                const wasClick = dragInfo.moved < 6 && !didPinch;
+                dragInfo = null;
+                if (!wasClick) return;
+                const mv = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+                rayc.setFromCamera(mv, camera);
+                const h = rayc.intersectObjects(hotMeshes, false).filter(x => ancestorVisible(x.object));
+                if (h.length) { const ex = h[0].object.userData.exhib; ex._root = h[0].object.userData.exhibRoot; useExhibit(ex); return; }
+                /* 点地面 = 灵光球飘过去 */
+                const gp = new THREE.Plane(new THREE.Vector3(0, 1, 0), -player.pos.y);
+                const hit = rayc.ray.intersectPlane(gp, new THREE.Vector3());
+                if (hit && Math.hypot(hit.x - player.pos.x, hit.z - player.pos.z) < 12) {
+                    walkTarget = { x: hit.x, z: hit.z }; SND.play('swish');
+                }
+            });
+            renderer.domElement.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchMode = false; dragInfo = null; });
+            renderer.domElement.addEventListener('lostpointercapture', e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchMode = false; dragInfo = null; });
+            renderer.domElement.addEventListener('wheel', e => {
+                if (viewMode === 'fixed') fixDist = Math.max(7, Math.min(60, fixDist + e.deltaY * 0.014));
+                else viewDist = Math.max(1.1, Math.min(6.5, viewDist + e.deltaY * 0.0025));
+            }, { passive: true });
+            addEventListener('contextmenu', e => { if (e.target === renderer.domElement || e.target.closest('#joyZone, .touchBtn')) e.preventDefault(); });
+            /* 操作提示 */
+            const hintEl = document.getElementById('hint');
+            const cardEl = document.getElementById('card'), toastEl = document.getElementById('toast');
+            let toastT = 0;
+            const rayc = new THREE.Raycaster();
+            let nearest = null, walkTarget = null;
+            function ancestorVisible(o) { let p = o; while (p) { if (p.visible === false) return false; p = p.parent; } return true; }
+            /* 跟随镜头：与实心体求交，避免镜头穿墙穿楼板 */
+            const camRay = new THREE.Raycaster(), camDir = new THREE.Vector3(), camProbe = new THREE.Vector3();
+            function followCam(fx, fy, fz, yaw, pitch, want) {
+                const cp = Math.cos(pitch), sp = Math.sin(pitch);
+                const back = Math.max(0.85, player.speed * 0.06);
+                const ox = -Math.sin(yaw) * back, oz = -Math.cos(yaw) * back;
+                camDir.set(-Math.sin(yaw) * cp, sp, -Math.cos(yaw) * cp).normalize();
+                camRay.set(camProbe.set(fx + ox, fy, fz + oz), camDir);
+                camRay.far = want;
+                const hits = camRay.intersectObjects(camSolids, false);
+                const d = (hits.length ? Math.max(0.55, hits[0].distance - 0.20) : want);
+                return [fx + ox + camDir.x * d, fy + camDir.y * d, fz + oz + camDir.z * d];
+            }
+            function showCard(t, d) {
+                cardEl.querySelector('.ct').textContent = t;
+                cardEl.querySelector('.cd').textContent = d;
+                cardEl.classList.add('show');
+                clearTimeout(showCard._t);
+                showCard._t = setTimeout(() => cardEl.classList.remove('show'), 6500);
+            }
+            function toast(t) {
+                toastEl.textContent = t; toastEl.classList.add('show');
+                clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 1600);
+            }
+
+            const inspectPanel = document.getElementById('inspectPanel');
+            const inspectTitle = document.getElementById('inspectTitle');
+            const inspectMeta = document.getElementById('inspectMeta');
+            const inspectDesc = document.getElementById('inspectDesc');
+            let inspecting = false, inspectRoot = null;
+            function openInspect(e) {
+                if (!e) return;
+                inspecting = true;
+                inspectRoot = e._root || null;
+                if (inspectRoot) { inspectRoot.userData.inspectBaseY = inspectRoot.rotation.y; }
+                inspectTitle.textContent = e.title || '展品';
+                inspectMeta.textContent = [e.era || '唐代', e.category || '兵器陈列', e.material, e.dimensions].filter(Boolean).join(' · ');
+                inspectDesc.textContent = e.desc || '暂无说明。';
+                inspectPanel.classList.add('show');
+                showCard(e.title, e.desc);
+            }
+            function closeInspect() { if (inspectRoot && inspectRoot.userData.inspectBaseY !== undefined) inspectRoot.rotation.y = inspectRoot.userData.inspectBaseY; inspectRoot = null; inspecting = false; inspectPanel.classList.remove('show'); }
+            document.getElementById('inspectClose').addEventListener('click', closeInspect);
+
+            /* ==========================================================
+             * 18. 交互系统
+             * ========================================================== */
+            const INTERACTS = [
+                { x: 0, z: WZ + 0.8, r: 2.2, label: '推 / 合 大 门', act: () => { doorOpen = !doorOpen; SND.play('door'); if (!doorOpen) setTimeout(() => SND.play('bolt'), 260); toast(doorOpen ? '大门已开启' : '大门已合上'); } },
+                { x: FX, z: FZ, r: 2.0, label: '燃 / 熄 庭 燎 火 盆', act: () => { setFireEnabled(!fireOn, true); toast(fireOn ? '庭燎已燃' : '庭燎已熄'); } },
+                { x: 0, z: -1.0, r: 2.6, label: '点 / 灭 长 信 灯', act: () => { setLampEnabled(!lampOn, true); toast(lampOn ? '长信灯已点' : '长信灯已灭'); } },
+                { x: 0, z: 2.25, r: 2.0, label: '转 动 中 庭 展 台', act: () => { carouselOn = !carouselOn; SND.play('sword'); toast(carouselOn ? '展台开始转动' : '展台已停'); } },
+                { x: 3.20, z: 6.50, r: 1.7, label: '撞 钟', level: 2, act: hitBell },
+                { x: -1.00, z: 3.20, r: 1.7, label: '击 鼓', level: 2, act: hitDrum },
+                { x: -1.50, z: 6.30, r: 1.9, label: '转 动 六 花 阵', level: 2, act: turnSand },
+                { x: -3.10, z: 2.40, r: 1.5, label: '击 木 人 桩', act: () => hitDummy(0) },
+                { x: 3.10, z: 2.40, r: 1.5, label: '击 木 人 桩', act: () => hitDummy(1) },
+                { x: 0, z: -WZ + 1.30, r: 2.2, label: '取 下 一 柄 长 兵', act: () => giveWeapon('spear') },
+                { x: 2.3, z: -WZ + 3.30, r: 2.4, label: '观 唐 甲 十 三', level: 2, act: () => { SND.play('armor'); showCard('唐甲十三', '《唐六典》载甲制十三种。此处陈列明光、细鳞、山文、锁子、皮甲五领，皆按唐人甲片编缀之法复原。'); } }
+            ];
+            function hitBell() {
+                if (bellCool > 0) return;
+                bellCool = 0.9;
+                SND.play('bell', { freq: 292 });
+                bigBell.userData.clap.position.set(0, 1.60, -0.20);
+                setTimeout(() => SND.play('bell', { freq: 438 }), 190);
+                toast('钟声远闻');
+            }
+            function hitDrum() {
+                SND.play('drum');
+                setTimeout(() => SND.play('drum2'), 130);
+                setTimeout(() => SND.play('drum'), 300);
+                drumObj.userData.hit = 1;
+                toast('鼓声催阵');
+            }
+            function turnSand() {
+                sandRig.spin = (sandRig.spin || 0) + Math.PI / 3;
+                SND.play('thudWood'); SND.play('drum2');
+                toast('阵形转动');
+            }
+            function hitDummy(i) {
+                const d = dummyRigs[i % dummyRigs.length];
+                d.userData.hit = 1;
+                SND.play('thudWood'); SND.play('armor');
+                toast('木人桩嗡嗡作响');
+            }
+            /* 从架上取用兵器：灵光球不能持兵，改为"兵器出鞘 / 离架"的表现 */
+            let heldWeapon = null;
+            function giveWeapon(type) {
+                if (heldWeapon) { scene.remove(heldWeapon); heldWeapon = null; }
+                const grp = new THREE.Group();
+                if (type === 'spear') grp.add(polearm({ h: 1.75, headLen: 0.24, headWide: 0.09, tassel: 0x9e2b25, butt: false }));
+                else if (type === 'sword') grp.add(blade({ len: 0.75, wide: 0.058, curve: 0.02, grip: 0.18, tassel: true }));
+                else {
+                    const shape = new THREE.Shape();
+                    shape.moveTo(-0.30, -0.36); shape.lineTo(0.30, -0.36); shape.lineTo(0.30, 0.26);
+                    shape.lineTo(0, 0.42); shape.lineTo(-0.30, 0.26); shape.closePath();
+                    const gg = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+                    gg.translate(0, 0, -0.025);
+                    grp.add(new THREE.Mesh(gg, LITMAT(C_MU_D)));
+                    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), MAT));
+                }
+                grp.position.set(player.pos.x, ORB_HOVER, player.pos.z);
+                grp.rotation.z = 1.35;
+                scene.add(grp);
+                heldWeapon = grp;
+                heldWeapon.userData.life = 4.0;
+                SND.play('sheathe'); SND.play('armor');
+                toast(type === 'spear' ? '长兵离架 · 绕球一周' : type === 'sword' ? '横刀出鞘 · 绕球一周' : '旁牌离架 · 绕球一周');
+            }
+            function useExhibit(e) {
+                if (!e) return;
+                openInspect(e);
+                if (e.kind === 'take') { giveWeapon(e.payload && e.payload.type); }
+                else if (e.kind === 'armor') { SND.play('armor'); SND.play('sword'); }
+                else if (e.kind === 'horse') { SND.play('neigh'); setTimeout(() => SND.play('hoof'), 700); }
+                else if (e.kind === 'bow') { SND.play('bow'); setTimeout(() => { SND.play('arrow'); arrowRain = 1; }, 240); }
+                else if (e.kind === 'dummy') { hitDummy(0); }
+                else if (e.kind === 'fire') { setFireEnabled(!fireOn, true); }
+                else if (e.kind === 'sand') { turnSand(); }
+                else SND.play('ui');
+            }
+            function interact() { if (nearest) nearest.act(); }
+            function updateHint() {
+                nearest = null;
+                let best = 1e9;
+                for (const it of INTERACTS) {
+                    const d = Math.hypot(player.pos.x - it.x, player.pos.z - it.z);
+                    const onLevel = it.level ? player.pos.y > DECK - 0.5 : true;
+                    if (d < it.r && d < best && onLevel) { best = d; nearest = it; }
+                }
+                if (nearest) {
+                    hintEl.innerHTML = (IS_TOUCH ? '点按 <b>交互</b> ' : '按 <b>E</b> ') + nearest.label;
+                    hintEl.classList.add('show');
+                } else hintEl.classList.remove('show');
+            }
+
+            /* ==========================================================
+             * 19. 镜头控制
+             * ========================================================== */
+            function setView(m) {
+                viewMode = (m === 'fixed') ? 'fixed' : 'tp';
+                viewTpBtn.classList.toggle('on', viewMode === 'tp');
+                viewFixedBtn.classList.toggle('on', viewMode === 'fixed');
+            }
+            const menuPanel = document.getElementById('menuPanel');
+            const viewTpBtn = document.getElementById('viewTpBtn'), viewFixedBtn = document.getElementById('viewFixedBtn'), roofViewBtn = document.getElementById('roofViewBtn');
+            let roofVisible = true;
+            function setRoofVisible(v) { roofVisible = !!v; roofGroup.visible = roofVisible; roofViewBtn.classList.toggle('on', !roofVisible); roofViewBtn.textContent = roofVisible ? '俯瞰全景（去顶）' : '恢复屋顶'; }
+            const resetBtn = document.getElementById('resetBtn'), lampToggle = document.getElementById('lampToggle'), fireToggle = document.getElementById('fireToggle');
+            const sfxToggle = document.getElementById('sfxToggle'), sfxSlider = document.getElementById('sfxSlider'), ambToggle = document.getElementById('ambToggle');
+            document.getElementById('menuDot').addEventListener('click', () => { SND.resume(); SND.play('ui'); menuPanel.classList.toggle('open'); });
+            viewTpBtn.addEventListener('click', () => { SND.play('ui'); setView('tp'); setRoofVisible(true); });
+            viewFixedBtn.addEventListener('click', () => { SND.play('ui'); setView('fixed'); });
+            roofViewBtn.addEventListener('click', () => { SND.play('ui'); setView('fixed'); const next = !roofVisible; setRoofVisible(next); toast(next ? '屋顶已恢复' : '屋顶已隐藏 · 展品总览'); });
+            function setLampEnabled(v, playSound) { lampOn = !!v; lampToggle.classList.toggle('on', lampOn); if (playSound) SND.play('chime'); }
+            function setFireEnabled(v, playSound) { fireOn = !!v; fireToggle.classList.toggle('on', fireOn); if (playSound) SND.play('fire'); }
+            lampToggle.addEventListener('click', () => setLampEnabled(!lampOn, true));
+            fireToggle.addEventListener('click', () => setFireEnabled(!fireOn, true));
+            sfxToggle.addEventListener('click', () => {
+                const on = !SND.isEnabled(); SND.setEnabled(on); sfxToggle.classList.toggle('on', on); if (on) SND.play('ui');
+            });
+            sfxSlider.addEventListener('input', () => SND.setVolume(parseFloat(sfxSlider.value)));
+            ambToggle.addEventListener('click', () => {
+                const on = !ambToggle.classList.contains('on');
+                ambToggle.classList.toggle('on', on); SND.setAmbEnabled(on); if (on) SND.resume();
+            });
+            const NAV_ROUTES = {
+                nav1: { x: 0, z: -5.2, y: BASE_Y, yaw: 0, title: '矛 槊 林 立', desc: '长兵器展区：马槊、漆枪、白干枪、步矛与门戟。' },
+                nav2: { x: -2.45, z: -0.8, y: BASE_Y, yaw: Math.PI / 2, title: '盾 阵 森 然', desc: '盾牌展区：步兵旁牌、骑兵旁牌、藤牌与铜兽面盾。' },
+                nav3: { x: 0, z: -2.2, y: BASE_Y, yaw: Math.PI, title: '唐 刀 · 百 兵', desc: '中庭精品廊：横刀、仪刀、陌刀、环首刀、白干枪、铁锏与骨朵。' },
+                nav4: { x: -1.0, z: 5.0, y: BASE_Y, yaw: Math.PI, title: '刀 剑 弓 弩', desc: '短兵与射远展区：横刀、仪刀、陌刀、长弓与擘张弩。' },
+                nav5: { x: 0, z: -4.7, y: DECK, yaw: 0, title: '唐 甲 十 三', desc: '二层北廊：明光甲、细鳞甲、山文甲、锁子甲与皮甲。' },
+                nav6: { x: 0, z: 5.0, y: DECK, yaw: Math.PI, title: '钟 鼓 沙 盘', desc: '二层南廊：钟鼓与六花阵沙盘，可敲击、转动。' }
+            };
+            function guideTo(id) {
+                const r = NAV_ROUTES[id]; if (!r) return;
+                closeInspect(); walkTarget = null;
+                player.pos.set(r.x, r.y, r.z); player.vy = 0; player.onGround = true;
+                player.yaw = r.yaw; camYaw = r.yaw;
+                menuPanel.classList.remove('open');
+                showCard(r.title, r.desc); toast('已到达 · ' + r.title);
+            }
+            Object.keys(NAV_ROUTES).forEach(id => document.getElementById(id).addEventListener('click', () => { SND.play('ui'); guideTo(id); }));
+
+            function reset() {
+                player.pos.set(0, BASE_Y, WZ + 3.0); player.vy = 0; player.yaw = Math.PI;
+                player.speed = 0; player.onGround = true; camYaw = Math.PI; camPitch = 0.26;
+                pendYaw = 0; pendPitch = 0; walkTarget = null; closeInspect();
+                setLampEnabled(true, false); setFireEnabled(false, false); setRoofVisible(true); carouselOn = true; if (heldWeapon) { scene.remove(heldWeapon); heldWeapon = null; } arrowRain = 0;
+                showCard('唐 · 武庫', '欢迎。WASD 行走，Shift 疾走，空格跳，E 交互，C 近看镜头，V 换镜头。可从右上角导览直达六个展区。');
+            }
+            resetBtn.addEventListener('click', () => { SND.play('ui'); reset(); });
+
+            /* ==========================================================
+             * 20. 世界更新（昼夜时刻 / 日月星 / 环境声）
+             * ========================================================== */
+            let clockTick = 0, lastAmb = -1;
+            function updateWorld(dt, time) {
+                gameSec += timeScale * dt;
+                const hour = curHour();
+                /* 环境声：静夜轻风 */
+                if (lastAmb < 0) { lastAmb = 1; SND.setAmb(0.30, 380); }
+
+                skyColorAt(hour, _sky);
+                scene.background.copy(_sky); scene.fog.color.copy(_sky);
+                scene.fog.near = 70; scene.fog.far = 190;
+
+                let night = 0;
+                if (hour < 5 || hour > 19) night = 1;
+                else if (hour < 7) night = (7 - hour) / 2;
+                else if (hour > 17) night = (hour - 17) / 2;
+                const twilight = (hour > 16.5 && hour < 19) ? Math.sin((hour - 16.5) / 2.5 * Math.PI)
+                    : (hour > 5 && hour < 7.5) ? Math.sin((hour - 5) / 2.5 * Math.PI) : 0;
+                let mh = hour - 18; if (mh < 0) mh += 24;
+                const moonA = (mh / 12) * Math.PI;
+                moonGroup.position.set(Math.cos(moonA) * 46, Math.sin(moonA) * 46, -30);
+                moonGroup.lookAt(0, 3, 0);
+                const moonFade = Math.max(0, Math.min(1, moonGroup.position.y / 4));
+
+                _amb.copy(_white).lerp(_nightAmb, night * 0.8);
+                _amb.lerp(_moonCol, night * moonFade * 0.42);
+                _amb.lerp(_warm, twilight * 0.5);
+                _amb.multiplyScalar(1.0 - night * 0.4 + night * moonFade * 0.16);
+                FILL.uniforms.uColor.value.copy(_amb);
+                FILL.uniforms.uDaylight.value = 1 - night;
+
+                const sunA = ((hour - 6) / 12) * Math.PI;
+                sunGroup.position.set(Math.cos(sunA) * 52, Math.sin(sunA) * 52, -34);
+                sunGroup.lookAt(0, 3, 0);
+                const sunFade = Math.max(0, Math.min(1, sunGroup.position.y / 4));
+                sunFillMat.opacity = sunFade;
+                sunLineMat.opacity = sunFade;
+                {
+                    const el = sunGroup.position.y / 52;
+                    const hf = Math.max(0, Math.min(1, (el + 0.02) / 0.12));
+                    const hff = hf * hf * (3 - 2 * hf);
+                    const gauss = Math.exp(-Math.pow((el - 0.06) / 0.16, 2));
+                    sunGlowA.material.opacity = (0.10 + 0.58 * gauss) * hff;
+                    sunGlowB.material.opacity = (0.05 + 0.28 * gauss) * hff;
+                }
+                moonFill.opacity = moonFade;
+                moonLine.opacity = moonFill.opacity * 0.9;
+                moonGlow.material.opacity = (0.20 + 0.05 * Math.sin(time * 0.6)) * moonFill.opacity;
+
+                const starVis = Math.max(0, night);
+                starU.uOpacity.value += (starVis * 1.25 - starU.uOpacity.value) * Math.min(1, dt * 2.0);
+                starU.uTime.value = time;
+                if (timeScale > 0) stars.rotation.y += Math.sqrt(Math.min(timeScale, 400) / 60) * 0.02 * dt;
+
+                clockTick -= dt;
+                if (clockTick <= 0) {
+                    clockTick = 0.25;
+                    const hh = String(Math.floor(hour)).padStart(2, '0');
+                    const mm = String(Math.floor((hour % 1) * 60)).padStart(2, '0');
+                    hudClock.textContent = hh + ':' + mm;
+                    if (menuPanel.classList.contains('open') && !draggingTime) timeSlider.value = hour;
+                }
+            }
+            /* ==========================================================
+             * 21. 主循环
+             * ========================================================== */
+            let lastT = 0, stepAcc = 0;
+            function updatePlayer(dt, time) {
+                if (pendYaw !== 0 || pendPitch !== 0) {
+                    const A = 0.6;
+                    if (viewMode === 'fixed') {
+                        fixYaw += pendYaw * A; fixPitch += pendPitch * A;
+                        fixPitch = Math.max(0.06, Math.min(1.45, fixPitch));
+                    } else {
+                        camYaw += pendYaw * A; camPitch += pendPitch * A;
+                        camPitch = Math.max(-0.18, Math.min(1.10, camPitch));
+                    }
+                    pendYaw *= (1 - A); pendPitch *= (1 - A);
+                    if (Math.abs(pendYaw) < 1e-5) pendYaw = 0;
+                    if (Math.abs(pendPitch) < 1e-5) pendPitch = 0;
+                }
+                if (viewMode === 'fixed') camYaw = fixYaw + Math.PI;
+                let ix = 0, iz = 0;
+                if (keys['KeyW'] || keys['ArrowUp']) iz += 1;
+                if (keys['KeyS'] || keys['ArrowDown']) iz -= 1;
+                if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+                if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+                ix += joyX; iz += -joyY;
+                const mm = Math.hypot(ix, iz); if (mm > 1) { ix /= mm; iz /= mm; }
+                const running = !!(keys['ShiftLeft'] || keys['ShiftRight']) || sprintBtnDown || Math.hypot(joyX, joyY) > 0.85;
+                const base = 3.2;
+                const maxSpeed = running ? base * 1.75 : base;
+                let tx = 0, tz = 0;
+                if (ix !== 0 || iz !== 0) {
+                    walkTarget = null;
+                    const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+                    const rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+                    tx = (fx * iz + rx * ix) * maxSpeed;
+                    tz = (fz * iz + rz * ix) * maxSpeed;
+                } else if (walkTarget) {
+                    const dx = walkTarget.x - player.pos.x, dz = walkTarget.z - player.pos.z;
+                    const d = Math.hypot(dx, dz);
+                    if (d < 0.22) { walkTarget = null; }
+                    else { tx = dx / d * maxSpeed * 0.75; tz = dz / d * maxSpeed * 0.75; }
+                }
+                player.speed += (Math.hypot(tx, tz) - player.speed) * Math.min(1, dt * 10);
+                const spd = player.speed;
+                const nx = player.pos.x + tx * dt, nz = player.pos.z + tz * dt;
+                const c = resolveMove(player.pos.x, player.pos.z, nx, nz, player.pos.y);
+                player.pos.x = c[0]; player.pos.z = c[1];
+                const ground = groundAt(player.pos.x, player.pos.z, player.pos.y);
+                if (player.pos.y <= ground + 0.001 && player.vy <= 0) {
+                    if (player.pos.y - ground > 0.6) player.vy = 0;
+                    else {
+                        if (!player.onGround && player.vy < -3) SND.play('land');
+                        player.pos.y = ground; player.vy = 0; player.onGround = true; player.groundT = time;
+                    }
+                }
+                if (player.pos.y > ground + 0.001 || player.vy > 0) {
+                    player.vy -= 20 * dt; player.pos.y += player.vy * dt;
+                    const g2 = groundAt(player.pos.x, player.pos.z, player.pos.y);
+                    if (player.pos.y <= g2 && player.vy <= 0) {
+                        if (player.vy < -3) SND.play('land');
+                        player.pos.y = g2; player.vy = 0; player.onGround = true; player.groundT = time;
+                    } else if (player.pos.y > g2) player.onGround = false;
+                }
+                if (spd > 0.15) player.yaw = lerpAngle(player.yaw, Math.atan2(tx, tz), Math.min(1, dt * 9));
+                player.phase += dt * (1.6 + spd * 0.9);
+
+                /* ---- 灵光球：悬浮 + 环转 + 尾迹 ---- */
+                const orbitT = player.pos.y > DECK - 0.4 ? DECK : BASE_Y;
+                const hover = orbitT + ORB_HOVER + Math.sin(time * 1.9) * 0.035;
+                charRoot.position.set(player.pos.x, hover, player.pos.z);
+                charRoot.rotation.y = player.yaw;
+                const uo = charRoot.userData;
+                uo.ring0.rotation.y += dt * (0.8 + spd * 0.5);
+                uo.ring1.rotation.x += dt * (1.1 + spd * 0.4);
+                uo.core.scale.setScalar(1 + Math.sin(time * 3.1) * 0.06 + Math.min(0.18, spd * 0.03));
+                uo.halo.scale.setScalar(1 + Math.sin(time * 2.2) * 0.08);
+                const tr = uo.trail;
+                for (let i = tr.length - 1; i > 0; i--) {
+                    tr[i].position.copy(tr[i - 1].position);
+                    tr[i].visible = tr[i - 1].visible;
+                }
+                tr[0].position.copy(charRoot.position);
+                tr[0].visible = spd > 0.5;
+                /* 悬浮声与尾迹声 */
+                stepAcc += spd * dt;
+                if (spd > 0.4 && stepAcc > 0.9) { stepAcc = 0; SND.play('orb'); }
+                /* 手持兵器（若有）：绕球旋转一圈后消失 */
+                if (heldWeapon) {
+                    heldWeapon.userData.life -= dt;
+                    const a = time * 2.2;
+                    heldWeapon.position.set(player.pos.x + Math.cos(a) * 0.55, hover + 0.06, player.pos.z + Math.sin(a) * 0.55);
+                    heldWeapon.rotation.y = -a;
+                    if (heldWeapon.userData.life <= 0) { scene.remove(heldWeapon); heldWeapon = null; }
+                }
+                /* 拾取铜镞 */
+                for (let i = pickups.length - 1; i >= 0; i--) {
+                    const p = pickups[i];
+                    p.rotation.y += dt * p.userData.spin;
+                    p.position.y = BASE_Y + 0.02 + Math.sin(time * 2 + i) * 0.03;
+                    if (Math.hypot(p.position.x - player.pos.x, p.position.z - player.pos.z) < 0.75 && Math.abs(p.position.y - player.pos.y) < 1.2) {
+                        pickups.splice(i, 1); scene.remove(p);
+                        picked++; hudPick.innerHTML = '铜镞 <b>' + picked + '</b> / ' + PICK_SPOTS.length;
+                        SND.play('coin');
+                        if (pickups.length === 0) { SND.play('all'); toast('十二枚铜镞已尽收 · 武庫通览'); }
+                        else toast('拾得铜镞 ' + picked + ' / ' + PICK_SPOTS.length);
+                    }
+                }
+                updateArrows(dt);
+                /* ---- 镜头：第三人称跟随（带遮挡收缩）/ 俯瞰全景 ---- */
+                if (viewMode === 'fixed') {
+                    const cp = Math.cos(fixPitch), sp = Math.sin(fixPitch);
+                    camera.position.set(FIX_LOOK.x + Math.sin(fixYaw) * cp * fixDist, FIX_LOOK.y + sp * fixDist, FIX_LOOK.z + Math.cos(fixYaw) * cp * fixDist);
+                    camera.lookAt(FIX_LOOK);
+                } else {
+                    const fy = player.pos.y + 0.36;
+                    const p = followCam(player.pos.x, fy, player.pos.z, camYaw, camPitch, viewDist);
+                    camera.position.set(p[0], Math.max(p[1], player.pos.y + 0.16), p[2]);
+                    camera.lookAt(player.pos.x, fy + 0.02, player.pos.z);
+                }
+                hudPlace.textContent = (player.pos.y > DECK - 0.4 ? '二层 · 唐甲十三与钟鼓' : '一层 · 兵器陈列');
+            }
+            function lerpAngle(a, b, t) { const d = (b - a + Math.PI * 3) % (Math.PI * 2) - Math.PI; return a + d * t; }
+            function updateArrows(dt) {
+                if (arrowRain > 0) {
+                    arrowRain -= dt;
+                    if (Math.random() < dt * 22) {
+                        const a = pool.arrows.find(x => x.t <= 0);
+                        if (a) {
+                            a.x = player.pos.x + (Math.random() - 0.5) * 6;
+                            a.y = player.pos.y + 8 + Math.random() * 3;
+                            a.z = player.pos.z + (Math.random() - 0.5) * 6;
+                            a.vx = (Math.random() - 0.5) * 1.5; a.vy = -16; a.vz = (Math.random() - 0.5) * 1.5;
+                            a.t = 1.2; a.g.visible = true;
+                        }
+                    }
+                }
+                for (const a of pool.arrows) {
+                    if (a.t <= 0) { a.g.visible = false; continue; }
+                    a.t -= dt;
+                    a.vy -= 14 * dt;
+                    a.x += a.vx * dt; a.y += a.vy * dt; a.z += a.vz * dt;
+                    a.g.position.set(a.x, a.y, a.z);
+                    a.g.rotation.set(Math.atan2(a.vy, Math.hypot(a.vx, a.vz)) + Math.PI / 2, Math.atan2(a.vx, a.vz), 0);
+                    if (a.y < BASE_Y + 0.05) {
+                        SND.play('thudWood');
+                        a.t = 0; a.g.visible = false;
+                    }
+                }
+            }
+
+            function updateWorldAnim(dt, time) {
+                const night = 1 - FILL.uniforms.uDaylight.value;
+                lampP += (((lampOn ? 1 : 0) * (0.40 + night * 0.75) + night * 0.30) - lampP) * Math.min(1, dt * 1.6);
+                fireP += ((fireOn ? 1 : 0) - fireP) * Math.min(1, dt * 1.4);
+                const U = FILL.uniforms;
+                U.uTime.value = time;
+                U.uLampStrength.value = lampP * 0.80;
+                U.uFireStrength.value = fireP * 1.10;
+                U.uLampCenter.value.set(0, 5.55, -1.0);
+                /* 点光：长信灯 / 火盆 / 二层钟鼓 / 楼井灯笼 / 灵光球 */
+                const orbBoost = 0.50 + night * 0.45;
+                U.uPtPos.value[0].set(0, 5.35, -1.0); U.uPtCol.value[0].setHex(0xffc078); U.uPtCfg.value[0].set(9.0, lampP * 0.85, 2.4, CEIL2 + 0.2);
+                U.uPtPos.value[1].set(FX, BASE_Y + 1.30, FZ); U.uPtCol.value[1].setHex(0xff8a3c); U.uPtCfg.value[1].set(6.6, fireP * 0.85, 0.2, 3.6);
+                U.uPtPos.value[2].set(BELL_POS[0], DECK + 2.20, BELL_POS[1]); U.uPtCol.value[2].setHex(0xffd0a0); U.uPtCfg.value[2].set(6.4, 0.45 + night * 0.35, DECK + 0.2, CEIL2 + 0.2);
+                U.uPtPos.value[3].set(DRUM_POS[0], DECK + 1.90, DRUM_POS[1]); U.uPtCol.value[3].setHex(0xffbb72); U.uPtCfg.value[3].set(5.6, 0.42 + night * 0.30, DECK + 0.2, CEIL2 + 0.2);
+                U.uPtPos.value[4].set(SAND_POS[0], DECK + 1.60, SAND_POS[1]); U.uPtCol.value[4].setHex(0xffd8b0); U.uPtCfg.value[4].set(5.2, 0.40 + night * 0.28, DECK + 0.2, CEIL2 + 0.2);
+                U.uPtPos.value[5].set(1.10, 5.85, 2.20); U.uPtCol.value[5].setHex(0xff8f62); U.uPtCfg.value[5].set(5.0, 0.36 + night * 0.34, DECK, CEIL2);
+                U.uPtPos.value[6].set(2.90, 5.85, 5.20); U.uPtCol.value[6].setHex(0xff8f62); U.uPtCfg.value[6].set(5.0, 0.36 + night * 0.34, DECK, CEIL2);
+                U.uPtPos.value[7].set(-2.9, BASE_Y + 2.3, -5.2); U.uPtCol.value[7].setHex(0xffcf9a); U.uPtCfg.value[7].set(6.8, 0.38 + night * 0.30, 0.2, DECK - 0.24);
+                U.uPtPos.value[8].set(2.9, BASE_Y + 2.3, -5.2); U.uPtCol.value[8].setHex(0xffcf9a); U.uPtCfg.value[8].set(6.8, 0.38 + night * 0.30, 0.2, DECK - 0.24);
+                U.uPtPos.value[9].set(player.pos.x, player.pos.y + ORB_HOVER, player.pos.z);
+                U.uPtCol.value[9].setHex(0xffe6b0);
+                U.uPtCfg.value[9].set(6.0, orbBoost, Math.max(0.15, player.pos.y - 0.3), player.pos.y + 2.6);
+
+                if (brazier && brazier.userData.flame) {
+                    const f = brazier.userData.flame;
+                    f.scale.set(1 + Math.sin(time * 7.3) * 0.10 * fireP, 1 + Math.sin(time * 5.1) * 0.16 * fireP, 1 + Math.cos(time * 6.7) * 0.10 * fireP);
+                    f.rotation.y = time * 0.8 * fireP;
+                    f.visible = fireP > 0.01;
+                }
+                if (lampGroup && lampGroup.userData.flame) {
+                    const f = lampGroup.userData.flame;
+                    f.scale.setScalar(0.9 + Math.sin(time * 3.7) * 0.10);
+                    f.visible = lampP > 0.02;
+                }
+                if (bigBell) {
+                    bellCool = Math.max(0, bellCool - dt);
+                    const clap = bigBell.userData.clap;
+                    clap.position.z += (-0.72 - clap.position.z) * Math.min(1, dt * 4.0);
+                    bigBell.rotation.z = Math.sin(time * 2.2) * 0.006 * bellCool;
+                }
+                if (drumObj && drumObj.userData.hit) {
+                    drumObj.userData.hit = Math.max(0, drumObj.userData.hit - dt * 3);
+                    drumObj.scale.set(1 + drumObj.userData.hit * 0.04, 1 - drumObj.userData.hit * 0.05, 1 + drumObj.userData.hit * 0.04);
+                }
+                if (sandRig) {
+                    sandRig.grp.rotation.y += ((sandRig.spin || 0) - sandRig.grp.rotation.y) * Math.min(1, dt * 3.0);
+                    sandRig.blocks.rotation.y = Math.sin(time * 0.35) * 0.06;
+                }
+                for (let i = 0; i < dummyRigs.length; i++) {
+                    const d = dummyRigs[i];
+                    if (d.userData.hit) {
+                        d.userData.hit = Math.max(0, d.userData.hit - dt * 2.2);
+                        d.rotation.z = Math.sin(time * 26) * 0.10 * d.userData.hit;
+                    }
+                }
+                /* 中庭展台动画（保留兼容空数组） */
+                for (const rig of horseRigs) {
+                    const h = rig.userData.horse;
+                    if (!h) continue;
+                    const legs = h.userData.legs;
+                    if (rig.userData.dancing) {
+                        const ph = time * 3.2;
+                        legs[0].rotation.x = Math.sin(ph) * 0.40;
+                        legs[1].rotation.x = Math.sin(ph + Math.PI) * 0.40;
+                        legs[2].rotation.x = Math.sin(ph + Math.PI) * 0.28;
+                        legs[3].rotation.x = Math.sin(ph) * 0.28;
+                        h.userData.head.rotation.z = 0.30 + Math.sin(ph * 0.5) * 0.14;
+                        h.userData.tail.rotation.z = 0.22 + Math.sin(ph * 0.7) * 0.22;
+                    } else {
+                        for (let i = 0; i < 4; i++) legs[i].rotation.x = Math.sin(time * 1.1 + i * 1.7) * 0.02;
+                        h.userData.tail.rotation.z = 0.22 + Math.sin(time * 1.6) * 0.09;
+                        h.userData.head.rotation.z = 0.30 + Math.sin(time * 0.9) * 0.03;
+                    }
+                }
+                for (let i = 0; i < armorRigs.length; i++) armorRigs[i].rotation.y = Math.sin(time * 0.25 + i) * 0.015;
+                /* 中庭展台（明光甲 + 横刀） */
+                if (carousel) carousel.rotation.y += dt * 0.28 * (carouselOn ? 1 : 0);
+                /* 门 */
+                doorP += ((doorOpen ? 1 : 0) - doorP) * Math.min(1, dt * 3.2);
+                doorL.rotation.y = -doorP * 1.72; doorR.rotation.y = doorP * 1.72;
+            }
+
+            /* 中庭展台（含旋转） */
+            let carousel = null;
+            (function centerStage() {
+                const g = new THREE.Group(); scene.add(g);
+                const cx = 0, cz = 2.25;
+                put(cyl(0.96, 1.10, 0.24, 14), cx, BASE_Y + 0.12, cz);
+                put(cyl(0.88, 0.88, 0.10, 14), cx, BASE_Y + 0.28, cz);
+                const spin = new THREE.Group();
+                put(spin, cx, BASE_Y + 0.33, cz);
+                g.add(spin);
+                const arm = buildArmor(ARMOR_COLORS[0]);
+                arm.scale.setScalar(0.72);
+                put(arm, -0.38, 0, 0, 0, 0.5, 0, spin);
+                const sw = new THREE.Group();
+                put(box(0.09, 0.56, 0.09), 0, 0.28, 0, 0, 0, 0, sw);
+                put(box(0.30, 0.06, 0.22), 0, 0.03, 0, 0, 0, 0, sw);
+                put(blade({ len: 0.84, wide: 0.058, curve: 0.02, grip: 0.20, tassel: true }), 0, 0.56, 0.02, 0.10, 0, 0.03, sw);
+                put(sw, 0.42, 0, 0.10, 0, -0.4, 0, spin);
+                carousel = spin;
+                exhibit(g, '中庭展台 · 明光甲与横刀', '明光甲以铁片磨光，日照如镜，故名"明光"。唐代武士之标准戎装，配横刀、弓矢、砺石。', { kind: 'view' });
+                plaque(cx, cz + 1.35, ['明光甲', '唐 · 武庫'], { w: 0.66, h: 0.23, ts: 44, ss: 23, ribbon: '#a8312a' });
+            })();
+
+            /* ==========================================================
+             * 22. 镜头遮挡体清单（跟随镜头与之求交，避免穿墙穿楼板）
+             * ========================================================== */
+            const camSolids = (() => {
+                const out = [];
+                scene.traverse(o => { if (o.isMesh && o.material === FILL && !o.userData.noHit) out.push(o); });
+                return out;
+            })();
+
+            /* ==========================================================
+             * 23. 启动
+             * ========================================================== */
+            const DEBUG = {
+                where() {
+                    return {
+                        x: +player.pos.x.toFixed(3), y: +player.pos.y.toFixed(3), z: +player.pos.z.toFixed(3),
+                        onGround: player.onGround, view: viewMode,
+                        level: player.pos.y > DECK - 0.4 ? 2 : 1,
+                        objects: (() => { let n = 0; scene.traverse(() => n++); return n; })(),
+                        exhibits: hotMeshes.length, platforms: platformBoxes.length, solids: solidBoxes.length,
+                        camSolids: camSolids.length, interactCount: INTERACTS.length,
+                        pickups: pickups.length, picked: picked
+                    };
+                },
+                walk(dx, dz, steps) {
+                    const track = [];
+                    for (let i = 0; i < (steps || 1); i++) {
+                        const px0 = player.pos.x, pz0 = player.pos.z, py0 = player.pos.y;
+                        const c = resolveMove(px0, pz0, px0 + dx, pz0 + dz, py0);
+                        player.pos.x = c[0]; player.pos.z = c[1];
+                        player.pos.y = groundAt(player.pos.x, player.pos.z, player.pos.y);
+                        if (i % Math.max(1, Math.floor((steps || 1) / 8)) === 0) track.push([+player.pos.x.toFixed(2), +player.pos.y.toFixed(2), +player.pos.z.toFixed(2)]);
+                    }
+                    return track;
+                },
+                teleport(x, z, y) {
+                    /* 未指定高度时，从台基高度探测：避免被判成"站在二层楼板上" */
+                    player.pos.set(x, y === undefined ? groundAt(x, z, BASE_Y) : y, z);
+                    player.vy = 0; player.onGround = true;
+                    return this.where();
+                },
+                groundAt(x, z, y) { return groundAt(x, z, y); },
+                collide(x, z, y) { return collideXZ(x, z, y === undefined ? player.pos.y : y); },
+                step(dx, dz) {
+                    const px0 = player.pos.x, pz0 = player.pos.z, py0 = player.pos.y;
+                    const c = collideXZ(px0 + dx, pz0 + dz, py0);
+                    const v = resolveMove(px0, pz0, px0 + dx, pz0 + dz, py0);
+                    return { from: [+px0.toFixed(3), +pz0.toFixed(3)], rawCollide: [+c[0].toFixed(3), +c[1].toFixed(3)], resolved: [+v[0].toFixed(3), +v[1].toFixed(3)], blocked: overSolid(px0 + dx, pz0 + dz, py0) };
+                },
+                platforms() { return platformBoxes.map(p => [p.x1, p.z1, p.x2, p.z2, p.top, p.bot, p.walk ? 1 : 0]); },
+                exhibits() {
+                    const seen = {}, out = [];
+                    for (const h of hotMeshes) { const e = h.userData.exhib; if (e && !seen[e.title]) { seen[e.title] = 1; out.push({ t: e.title, d: e.desc, kind: e.kind }); } }
+                    return out;
+                },
+                act(i) { const l = INTERACTS[i]; if (l) { l.act(); return l.label; } return null; },
+                interactCount() { return INTERACTS.length; },
+                hit(kind) { useExhibit({ title: kind, desc: '', kind }); return kind; },
+                setView(m) { setView(m); return viewMode; },
+                camPos() { return [+camera.position.x.toFixed(3), +camera.position.y.toFixed(3), +camera.position.z.toFixed(3)]; }
+            };
+            window.__tang = DEBUG;
+
+            reset();
+            setView('tp');
+            requestAnimationFrame(animate);
+            function animate(t) {
+                requestAnimationFrame(animate);
+                const time = t * 0.001;
+                const dt = Math.min(Math.max(time - lastT, 0), 0.05);
+                lastT = time;
+                updatePlayer(dt, time);
+                updateWorld(dt, time);
+                updateWorldAnim(dt, time);
+                updateHint();
+                renderer.render(scene, camera);
+            }
+            addEventListener('resize', () => {
+                camera.aspect = innerWidth / innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(innerWidth, innerHeight);
+            });
+        })();
+    </script>
+</body>
+
+</html>
